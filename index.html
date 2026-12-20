@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore PactWire — 通信能力・信頼モデル・検証結果</title>
+<style>
+:root{color-scheme:dark;--ink:#f3f8fc;--mint:#62efd0;--blue:#8cbaff;--line:#283945;--muted:#afc2cf;--panel:#101e2a}
+*{box-sizing:border-box}
+body{margin:0;background:#08111a;color:var(--ink);font:16px/1.9 Arial,"Noto Sans CJK JP",sans-serif}
+main,header,footer{width:min(1140px,90%);margin:auto}
+header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:20px}
+header{padding:22px 0;border-bottom:1px solid var(--line)}
+a{color:var(--mint);text-underline-offset:5px}
+nav a,header>a{color:var(--ink);text-decoration:none;font-size:14px}
+header>a{display:flex;align-items:center;gap:10px;font:bold 22px Arial;letter-spacing:-1px}
+a:hover{text-decoration:underline}
+section{padding:78px 0;border-bottom:1px solid var(--line)}
+
+
+h1,h2,h3,p{margin:0 0 18px}
+h1{font:bold clamp(56px,7vw,96px)/.98 Arial;letter-spacing:-.065em;margin:24px 0}
+h1 span,em{color:var(--mint);font-style:normal}
+h2{font-size:clamp(26px,3.4vw,42px);letter-spacing:-.04em;line-height:1.42}
+h3{font-size:21px;line-height:1.55}
+p,li{color:var(--muted);text-wrap:pretty}
+h2,h3{text-wrap:balance}
+.small,small{font-size:13px;color:var(--muted)}
+.tag{display:block;color:var(--mint);font:600 12px/1.6 monospace;letter-spacing:.11em;margin-bottom:16px}
+.lead{font-weight:bold;font-size:clamp(19px,2.1vw,25px);color:var(--ink)}
+
+.cta,button{display:inline-block;border:1px solid #415768;border-radius:8px;background:#132432;padding:11px 17px;color:var(--ink);font-weight:600;line-height:1.5;font-family:inherit;font-size:15px;text-decoration:none;cursor:pointer}
+
+button:hover{border-color:var(--mint)}
+:focus-visible{outline:3px solid #ffd385;outline-offset:4px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:monospace;fill:var(--ink)}
+figure{margin:0}
+figcaption{font-size:13px;color:var(--muted);text-align:center}
+.box{padding:clamp(18px,3vw,34px);background:linear-gradient(125deg,#132736,#0d1b27);border:1px solid #294051;border-radius:18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:32px}
+.box p:last-child{margin:0}
+.controls{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0}
+.flow{stroke-dasharray:4 23;animation:travel 2s linear infinite}
+@keyframes travel{to{stroke-dashoffset:-108}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+.steps{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:22px 0}
+.steps b{background:#203a48;color:#fff;text-align:center;flex:1;border-radius:10px;padding:16px 0;font-size:15px}
+.blocks{display:flex;gap:5px;margin:26px 0}
+.blocks i{flex:1;text-align:center;font:600 17px/50px monospace;color:#07141d;background:var(--mint);border-radius:5px}
+.blocks i.alt{background:var(--blue)}
+.blocks i.empty{background:#2b4050;color:white}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:20px 0;font-size:19px;font-weight:bold}
+summary:hover,summary::marker{color:var(--mint)}
+.entry{display:grid;grid-template-columns:32% 1fr auto;gap:16px;align-items:center;padding:13px 0;border-top:1px solid var(--line);font-size:15px}
+.entry span{color:var(--muted)}
+.entry small{padding:1px 10px;border-radius:15px;color:var(--mint);background:#11342f;white-space:nowrap}
+.entry .future{background:#342e20;color:#ffd490}
+.meter{background:#263945;border-radius:5px;margin:6px 0 14px;height:9px}
+.meter i{display:block;background:var(--mint);border-radius:5px;height:100%}
+.meter:first-of-type i{background:#7792a8}
+strong{color:var(--ink)}
+.stat{font:600 clamp(23px,2.4vw,32px)/1.6 Arial;letter-spacing:-.04em}
+footer{padding:36px 0 60px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:960px){
+.grid{grid-template-columns:1fr}
+
+
+
+nav{gap:12px}
+.entry{grid-template-columns:1fr auto;gap:6px}
+.entry span{grid-row:2;grid-column:1/-1}
+}
+@media(max-width:540px){
+header{flex-wrap:wrap;gap:15px}nav{width:100%;justify-content:space-between}
+nav{gap:4px}nav a{font-size:13px}
+body{font-size:15px}
+.steps{gap:4px}.steps b{font-size:13px}
+button{padding:10px 12px}
+}
+
+body{overflow-wrap:anywhere}
+section{padding:60px 0}
+header{flex-wrap:wrap}
+h1{font-size:clamp(38px,6vw,78px)}
+h3{margin:36px 0 12px;color:var(--mint)}
+.box h3{margin-top:0}
+p,li{max-width:53em}
+p:has(a,.internal-ref):not(:has(strong)){font-size:14px}
+.internal-ref{color:var(--muted)}
+a{text-decoration-thickness:1px}
+.duo,.contents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:24px 0}
+.contents{gap:0 32px}
+.contents a{padding:9px 0;border-bottom:1px solid var(--line);color:white;text-decoration:none}
+.contents a:hover{color:var(--mint)}
+.contents em{font:14px monospace;margin-right:16px}
+table{width:100%;border-collapse:collapse;margin:18px 0 28px;line-height:1.7;font-size:15px}
+th,td{padding:13px;text-align:left!important;vertical-align:top;border-bottom:1px solid var(--line)}
+th{color:var(--mint);background:#112633}
+td:first-child{width:32%;font-weight:bold}
+td:not(:first-child){color:#c4d4de}
+tr:nth-child(even){background:#0c1924}
+#results td:first-child{width:23%}
+#results td:last-child{width:37%}
+.steps b{padding:14px 8px}
+.steps span{color:var(--mint)}
+.map{border:1px solid #338a81;padding:20px;border-radius:16px;background:linear-gradient(115deg,#12333a,#111f31);text-align:center}
+.map .steps{margin:12px 0}.map strong{color:var(--mint)}
+.map p{margin:4px auto}
+.timeline{border-left:2px solid #42847e;margin-left:12px;padding-left:28px}
+.timeline h3:before{content:"";display:inline-block;margin:0 19px 2px -36px;background:var(--mint);width:14px;height:14px;border-radius:50%}
+#limits h3,#next h3{color:#ffd28e}
+#limits .box{padding:22px}
+@media(max-width:760px){
+.duo,.contents{grid-template-columns:1fr}
+.steps{flex-direction:column}.steps b{width:100%}.steps span{transform:rotate(90deg);line-height:1}
+.map{padding:12px}.map .steps{flex-direction:row}
+.map .steps b{font-size:13px;padding:10px 3px}
+td,th{padding:10px 6px;font-size:14px}
+#results table,#results tbody,#results tr,#results td{display:block;width:100%!important}
+#results thead{display:none}
+#results td{border:0;padding:5px 10px}
+#results tr{padding:12px 0;border-top:1px solid var(--line)}
+#results td:nth-child(2):before{content:"変更前　"}
+#results td:nth-child(3):before{content:"変更後　";color:var(--mint)}
+ul{padding-left:20px}
+}
+button[aria-pressed=true]{background:var(--mint);color:#05241f}</style>
+<header><a href="#top">PactWire</a><nav><a href="#catalog">実装一覧</a><a href="#results">実測</a><a href="#limits">制約</a><a href="#next">展望</a></nav></header>
+<main id="top">
+<section>
+<span class="tag">TECHNICAL GUIDE　 /　2026.12.20</span>
+<h1>Explore <span>PactWire</span></h1>
+<p class="lead">異なる通信方式を、共通の信頼モデルで組み合わせる。</p>
+<p>PactWire は、互いに承認した端末やプログラムの間で、アプリケーションが通信能力と利用条件を選べる汎用 P2P 通信基盤です。直接接続では専用の中央サーバーを置かず、両端で本文を暗号化・復号できます。</p>
+<p>たとえば、同じ相手と通話しながら成果物を取得する場合。相手の承認関係は共有し、音声の遅延、ファイルの検証、操作の許可、終了のタイミングは個別に扱います。通話を終えても転送を続けられるのは、この分離によるものです。</p>
+<p class="small">公開用ガイドです。実装資料・PR・試験記録は非公開のため、本文中の資料名と番号は参照情報として記載しています。</p>
+<div class="contents"><a href="#architecture"><em>01</em>通信基盤の全体像</a><a href="#catalog"><em>02</em>通信能力と実装範囲</a><a href="#trust"><em>03</em>認証・認可・接続協調</a><a href="#apps"><em>04</em>応用と実証範囲</a><a href="#position"><em>05</em>設計上の特徴と位置づけ</a><a href="#mix"><em>06</em>通信能力の組み合わせ</a><a href="#results"><em>07</em>性能と検証結果</a><a href="#limits"><em>08</em>未実装・未検証・対象外</a><a href="#history"><em>09</em>開発の変遷</a><a href="#next"><em>10</em>今後の開発と応用構想</a>
+</div><p><span class="internal-ref">README</span> / <span class="internal-ref">製品能力一覧</span> / <span class="internal-ref">設計思想</span> / <span class="internal-ref">構成可能な通信基盤の設計原則</span></p>
+</section>
+<section id="architecture"><span class="tag">PACTWIRE　 /　 01 / 10</span>
+<h2>通信基盤の全体像</h2>
+
+<p>アプリケーションが指定するのは、相手、必要な通信特性、許容する経路と暗号条件です。PactWire は条件を満たす手段を選び、各通信エンジンに接続やデータ転送を委ねます。</p>
+<figure class="map">
+<strong>アプリケーションの要求</strong>
+<p>遠隔操作　／　資産の配布　／　通話・配信　／　エージェント連携</p>
+↕
+<div class="steps"><b>要求・応答</b><b>連続転送</b><b>低遅延転送</b>
+</div>
+<div class="steps"><b>リアルタイム通話</b><b>公開・購読</b><b>部分検証</b>
+</div>
+<strong>共通の信頼・通信契約</strong>
+<p>相互認証　＋　用途別認可　＋　経路・暗号条件　＋　終了管理</p>
+↕
+<div class="steps"><b>探索・接続協調</b><b>経路選択</b><b>本文通信</b><b>許可制の中継</b>
+</div>
+<figcaption>責務の関係図。各列は独立に選べる役割を示し、固定の通信順序や全組み合わせの互換性を示しません。</figcaption></figure>
+<h3>役割と実現手段の対応</h3>
+<table><thead>
+<tr><th>判断・処理すること</th><th>実装例と境界</th>
+</tr></thead><tbody>
+<tr><td>相手を特定し、利用を認可</td><td>Identity と Contact で相手を認証。用途別に許可し、外部通信では DTLS 証明書や委任した短期鍵と結び付ける。</td>
+</tr>
+<tr><td>候補を取得・交換</td><td>手動指定、mDNS、Pkarr などで候補を得る。協調には既存 Session や外部通信手段の Matrix も利用可能。</td>
+</tr>
+<tr><td>到達性を改善</td><td>QAD で外部アドレスを観測。必要に応じて PCP、NAT-PMP、UPnP IGD でポートを割り当てる。</td>
+</tr>
+<tr><td>経路を選択</td><td>許可条件と優先順位から Direct QUIC や TLS/TCP の候補を評価。指名前に別候補へ移れる。</td>
+</tr>
+<tr><td>本文を運ぶ・多重化</td><td>iroh / QUIC、TLS/TCP 上の Yamux・QMux など。ブラウザとの通信には WebTransport、通話には WebRTC を利用できる。</td>
+</tr>
+<tr><td>中継を許可</td><td>本文中継を許した場合に iroh Relay を利用できる。HTTP プロキシ経由の到達にも対応。</td>
+</tr></tbody>
+</table>
+</section>
+<section id="catalog"><span class="tag">PACTWIRE　 /　 02 / 10</span>
+<h2>通信能力と実装範囲</h2>
+<p>実装済みは、記載した条件で利用できる機能です。全 OS・全回線での動作や、完成したアプリの提供を示すものではありません。</p>
+<div id="filters" class="controls"><button aria-pressed="true">すべて 28</button><button aria-pressed="false">実装済み 26</button><button aria-pressed="false">未実装 2</button>
+</div>
+<details open><summary>接続と経路の選択</summary>
+<div class="entry"><strong>Direct QUIC/UDP・IPv4/IPv6</strong><span>irohを利用</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>Direct TCP・TLS 1.3</strong><span>QUICと同じ承認済みContactを利用</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>Yamux・QMux</strong><span>QMuxはdraft-02固定の選択制。外部実装との互換性は未検証</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>QUIC・TCPの経路選択</strong><span>優先順位・指名前のフォールバック</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>接続方向の反転</strong><span>要求・返信の役割と接続開始方向を分離</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>現在の接続候補の取得</strong><span>手動指定、Direct Ticket、mDNS/DNS-SD、署名付きPkarr、履歴</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>QADによる外部アドレス観測</strong><span>本文用UDPソケットで観測</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>Matrix・既存Sessionによる接続支援</strong><span>候補交換、双方からのUDP送信、方向反転、別接続確立</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>PCP・NAT-PMP・UPnP IGD</strong><span>実ルーターや実WANでの成功率は未確定</span><small>実装済み・選択制</small>
+</div>
+<div class="entry"><strong>直接通信・Strict Direct・本文Relay</strong><span>支援経路と本文中継の許可を分離</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>HTTPプロキシ経由のiroh Relay</strong><span>プロキシ・CA・到達性の条件に従う</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>複数経路の同時活用（Multipath）</strong><span>既存QUICの経路移行能力とは区別</span><small class="future">未実装</small>
+</div>
+</details>
+<details open><summary>相手の認証と用途別の認可</summary>
+<div class="entry"><strong>公開鍵による相互認証・Pairing</strong><span>相互承認したContactを基準に通信</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>Identity・Contactの管理</strong><span>改名、取消、削除、Profile</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>管理鍵のローテーション・承認移行</strong><span>旧鍵で認証できる猶予と経路条件が必要</span><small>実装済み・選択制</small>
+</div>
+<div class="entry"><strong>通信承認と用途・操作認可の分離</strong><span>用途ごとの個別許可、既定拒否の操作ポリシー</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>通信中のContact失効監視</strong><span>確認時期・終了処理は各能力の契約による</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>X25519MLKEM768 Hybrid鍵交換</strong><span>対応QUIC/TCP本文の優先・必須設定</span><small>実装済み・選択制</small>
+</div>
+<div class="entry"><strong>探索・支援・本文の暗号条件分離</strong><span>各手段が満たせない条件では使用不可</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>RTC・WebTransport等への認証の紐付け</strong><span>署名付き記述、実際の証明書・委任鍵などを照合</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>長期認証鍵自体の耐量子化</strong><span>長期認証はEd25519</span><small class="future">未実装</small>
+</div>
+</details>
+<details open><summary>通信能力とデータの扱い</summary>
+<div class="entry"><strong>Exchange</strong><span>要求・返信、受理、Busy、失敗、結果不明。双方から開始可能</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>Stream</strong><span>双方向の連続バイナリ転送、大容量ファイル、専用入出力</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>QUIC DATAGRAM</strong><span>配送・順序保証のない低遅延データ。対応SessionでExchangeと共存</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>MoQ</strong><span>名前付きTrackの公開・購読。専用TLS/TCP＋QMux、Direct UDP、WebTransport</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>RTC</strong><span>Contactで認可した二者間通話。UDP host候補、DataChannel、PCMU・Opus音声</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>WebTransport</strong><span>承認した短期鍵によるブラウザ接続、双方向・単方向StreamとDATAGRAM</span><small>実装済み</small>
+</div>
+<div class="entry"><strong>Bao / BLAKE3</strong><span>内容IDと範囲証明による部分検証・取得再開・選択取得</span><small>実装済み</small>
+</div>
+</details>
+<p>これらはすべて同じ性質の通信ではありません。確実な配送を必要とする制御・ファイル転送、古いデータより新しいデータが重要なリアルタイム通信、公開・購読型配信を無理に同じモデルに統一せず、それぞれの特性を保ちます。</p>
+<p>根拠：<span class="internal-ref">QUIC DATAGRAM</span> / <span class="internal-ref">MoQ</span> / <span class="internal-ref">RTC</span> / <span class="internal-ref">WebTransport</span> / <span class="internal-ref">統合検証</span></p>
+<p>根拠：<span class="internal-ref">接続プロファイル</span> / <span class="internal-ref">接続オーケストレーション</span> / <span class="internal-ref">NATポートマッピング統合</span></p>
+<p>根拠：<span class="internal-ref">管理鍵更新</span> / <span class="internal-ref">Capability Admission</span> / <span class="internal-ref">製品能力一覧</span></p>
+</section>
+<section id="trust"><span class="tag">PACTWIRE　 /　 03 / 10</span>
+<h2>認証・認可・接続協調</h2>
+<div class="steps"><b>Identity<br>鍵の所持を証明</b><span>→</span><b>Pairing<br>双方が承認</b><span>→</span><b>Contact<br>承認関係を記録</b>
+</div>
+<p>再接続時には相手が承認済みの鍵に対応することを確認します。アドレスの発見や接続の成功だけでは操作権限は生じません。</p>
+<div class="duo">
+<div class="box">
+<h3>用途・方向・寿命</h3><p>同じContactを信頼の起点にしても、用途の許可や寿命は独立しています。閲覧だけ許して操作させない、通話だけを終了して制御通信を続ける、といった構成が可能です。</p>
+<p>通信中の失効検知と終了処理は各能力の契約に従います。管理鍵の移行には旧鍵で認証できる猶予が必要です。</p>
+</div>
+<div class="box">
+<h3>暗号条件と実際の通信相手</h3><p>探索・接続支援・本文に別々の条件を設定できます。対応経路でのハイブリッド鍵交換は、長期認証鍵 Ed25519 の耐量子化とは別の課題です。</p><p>実際の通信本文を他のエンジンに任せ、PactWireをその認証・利用条件の判断に用いる構成もできます。</p>
+</div>
+</div>
+<h3>接続協調と本文の経路は別々に決める</h3>
+<div class="steps"><b>候補の取得・交換</b><span>→</span><b>許可条件で絞り込み</b><span>→</span><b>接続試行・経路指名</b>
+</div><p>依頼する側と接続を開始する側は独立です。方向反転や NAT マッピングで直接接続を試し、許可された経路が残らなければ通信を開始しません。直接接続に失敗しても、本文の中継が自動的に許可されることはありません。</p>
+<div class="duo">
+<figure class="box">
+<h3>接続・通信構造</h3>
+<svg viewBox="0 0 340 270" role="img" aria-label="Peer間の直接通信、任意の接続支援経路、許可制の本文中継経路を区別した構造">
+<rect x="70" y="8" width="200" height="62" rx="8" fill="#344856" stroke="#9bb4ca" stroke-dasharray="4 3"/>
+<g text-anchor="middle"><text x="170" y="27" font-size="13" font-weight="bold">接続支援経路（任意）</text><text x="170" y="44" font-size="11">候補交換・接続協調</text><text x="170" y="59" font-size="10">Matrix、既存Sessionなど</text></g>
+<path d="M57 110 L100 70 M283 110 L240 70" fill="none" stroke="#9bb4ca" stroke-dasharray="5 4" stroke-width="1.5"/>
+<g fill="#123337" stroke="#62efd0"><rect x="5" y="110" width="105" height="66" rx="8"/><rect x="230" y="110" width="105" height="66" rx="8"/></g>
+<g text-anchor="middle"><text x="57" y="131" font-size="12" font-weight="bold">PactWire</text><text x="57" y="148" font-size="11">Peer A</text><text x="57" y="163" font-size="10">Identity / Contact</text><text x="283" y="131" font-size="12" font-weight="bold">PactWire</text><text x="283" y="148" font-size="11">Peer B</text><text x="283" y="163" font-size="10">Identity / Contact</text></g>
+<path d="M110 143 H230 M118 138 L110 143 L118 148 M222 138 L230 143 L222 148" stroke="#62efd0" stroke-width="2" fill="none"/>
+<g text-anchor="middle"><text x="170" y="128" font-size="12" font-weight="bold">直接通信</text><text x="170" y="160" font-size="10">QUIC / TCP 等</text></g>
+<path d="M57 176 V234 H95 M283 176 V234 H245" stroke="#9bb4ca" stroke-width="1.5" fill="none"/>
+<rect x="95" y="210" width="150" height="48" rx="8" fill="#344856" stroke="#9bb4ca"/>
+<g text-anchor="middle"><text x="170" y="229" font-size="12" font-weight="bold">本文中継経路</text><text x="170" y="245" font-size="10">明示的に許可した場合</text></g>
+</svg>
+<figcaption>接続支援と本文中継は異なる役割。いずれも必須ではなく、図は経路の選択肢を示します。すべての経路を同時に使うことを意味しません。</figcaption></figure>
+<div>
+<h3>外部支援を切り離した試験</h3><p>この試験では、Direct 接続の候補交換に外部通信手段の一つである Matrix を利用しました。Direct成立後にMatrixを遮断しても本文通信が継続することを実証済みです。</p>
+<p>既存TCP Sessionから新しいQUIC Sessionを確立することも可能です。異なる通信手段が別の通信手段を成立させるための部品になります。</p>
+<p>一方、候補や接続時刻等が支援者に見える場合があります。本文Relay禁止と、支援通信を含む一切の第三者利用禁止は別の条件です。</p>
+</div>
+</div>
+</section>
+<section id="apps"><span class="tag">PACTWIRE　 /　 04 / 10</span>
+<h2>応用と実証範囲</h2>
+<h3 id="リモートアクセスsshscpライク">リモートアクセス（SSH・SCPライク）</h3>
+<ul>
+<li>リモートコマンド実行、対話型シェル・PTY・TUI</li>
+<li>標準入力・標準出力・標準エラー・終了コード</li>
+<li>ファイル送受信・ディレクトリ再帰転送</li>
+<li>TCPポートフォワーディング（同時32接続までの構成）</li>
+<li>LinuxにおけるBubblewrapを利用した実行隔離</li>
+<li>Windows・Linux間のファイル操作やLinuxホストへの接続</li>
+</ul>
+<p>VPNや公開SSHサーバーを必須とせず、承認した相手と個別に許可した操作を既存Session上で利用できます。SSH/SCPプロトコル互換実装ではありません。</p>
+<p>Windowsホスト側の汎用exec/shellは安全な隔離の確立前であり無効です。Linuxでも隔離を利用できない環境では実行を拒否し、新しいstream版execの実ワーカー検証には対象環境が必要です。</p>
+<p><span class="internal-ref">リモートアクセス</span> / <span class="internal-ref">Windowsの実行境界</span> / <span class="internal-ref">PR #77</span></p>
+<h3 id="リモートデスクトップpactwire-for-rdp">リモートデスクトップ（PactWire for RDP）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>分類</th>
+<th>現在の実装</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>画面</td>
+<td>デスクトップ全体、単一ウィンドウ、表示出力の選択</td>
+</tr>
+<tr class="even">
+<td>映像</td>
+<td>JPEG差分、連続Stream、H.264・HEVC・AV1、静止補正</td>
+</tr>
+<tr class="odd">
+<td>GPU</td>
+<td>NVENC・QSV・VA-API等の対応経路。Windows実機ではNVENC H.264/HEVC等を検証</td>
+</tr>
+<tr class="even">
+<td>入力</td>
+<td>マウス、キーボード、タッチ、ゲームパッド（OSごとに対応・検証範囲が異なる）</td>
+</tr>
+<tr class="odd">
+<td>音声・周辺機器</td>
+<td>システム音声、マイク、カメラ、明示的なクリップボード・ファイル受け渡し</td>
+</tr>
+<tr class="even">
+<td>共有</td>
+<td>複数Contactの同時閲覧、途中参加、個別終了、操作権の交代</td>
+</tr>
+<tr class="odd">
+<td>仮想画面</td>
+<td>Xvfb、Swayの追加出力、導入済みSudoVDAへのWindows仮想出力要求</td>
+</tr>
+<tr class="even">
+<td>負荷制御</td>
+<td>静止・非表示時の取得休止、購読需要に応じた処理、画面取得・符号化の共有</td>
+</tr>
+</tbody>
+</table>
+<p>Windowsのログイン前・ロック中の操作は、別途許可した転送経路とOS標準RDP・NLA・証明書検証を利用する構成です。実ログイン、仮想出力の生成、UAC等は未確認であり、独自の画面共有経路が保護デスクトップを操作できることを意味しません。</p>
+<h4 id="aiエージェント向けの観測操作">AIエージェント向けの観測・操作</h4>
+<p>Windows UI Automation、Linux AT-SPI、macOS Accessibility APIを用いて、選択したアプリケーションや窓を構造化観測し、画面全体を送らずに操作できる経路も存在します。</p>
+<ul>
+<li>構造化観測、ラベル開示、ボタン実行、空欄入力、選択・開閉を個別に認可</li>
+<li>ホスト側での操作権取消、観測を維持した再委譲</li>
+<li>古くなった画面観測に基づく操作を拒否する方式</li>
+<li>対応する入力欄のマスキング（独自描画や走査間の表示は保証外）</li>
+<li>標準入出力を通じた外部プロセスからの観測・入力</li>
+</ul>
+<p>人間向けの遠隔デスクトップとAI向けのPC操作基盤を、同じ相手認証・経路選択の下で利用できます。入力元識別、観測と操作の間の競合、OSごとの実機対応には制約があります。</p>
+<p><span class="internal-ref">RDP</span> / <span class="internal-ref">RDP拡張</span> / <span class="internal-ref">構造化観測・操作</span> / <span class="internal-ref">Windows実機検証</span> / <span class="internal-ref">PR #84</span></p>
+<h3 id="検証付きデータ転送bao">検証付きデータ転送（Bao）</h3>
+<p>ファイルの内容をBLAKE3の根と期待バイト長で識別し、Baoの範囲証明で検証します。</p>
+<figure class="map"><strong>同じ内容 ID に対する範囲検証</strong>
+<div class="steps"><b>提供元 A　範囲 1・2</b><b>提供元 B　範囲 3・4</b>
+</div>↓　各範囲と証明を照合　↓<div class="blocks"><i>1 ✓</i><i>2 ✓</i><i class="alt">3 ✓</i><i class="alt">4 ✓</i>
+</div><figcaption>取得元が異なっても検証基準は共通。色は提供元を示します。</figcaption></figure><ul>
+<li>全量受信前に検証済みの部分を逐次利用</li>
+<li>任意の連続バイト範囲だけを取得</li>
+<li>切断後に保存済み証明を再検証し不足分を取得</li>
+<li>独立して承認された複数提供元に範囲を割り当てて並行・補完取得</li>
+<li>同じ内容IDに対するローカル証明からオフライン復元</li>
+<li>Collectionによる複数資産からの選択取得、保存済みoutboardによる提供準備の効率化</li>
+</ul>
+<p>証明が提供者や経路から独立しているため、別の承認済み端末から残りのデータを取得できます。内容IDを信頼できる方法で入手することが前提です。自動提供者探索・分割スケジューリングや同期・履歴管理は上位の責務であり、現行CLIの一回の取得は一接続を使います。</p>
+<p><span class="internal-ref">検証付き転送</span> / <span class="internal-ref">Windows・WSL2の検証</span> / <span class="internal-ref">PR #82</span></p>
+<h3 id="エージェント間通信">エージェント間通信</h3>
+<div class="duo">
+<div class="box">
+<h3>受信アダプターが稼働中</h3><p>① 依頼 ID と本文を受信<br>② 受信箱に格納して accepted を返す<br>③ 本文を含まない通知でホストに伝える<br>④ 処理後に reply_to 付きの別 Exchange で回答</p>
+</div>
+<div class="box">
+<h3>アダプター停止中の Dot での実証</h3><p>① 送信側が本文を保持し、MCP Events で通知<br>② 起動した Dot が PW-READY/1 を返す<br>③ 承認済み Contact と nonce を照合後に送信<br>④ 受理と回答を別々に確認</p>
+</div>
+</div><p>通知だけでは本文は届きません。起動と準備完了を待つ間は送信側が稼働している必要があります。</p>
+<p>PR #86で次の能力が統合されました。</p>
+<ul>
+<li>発信側・受信側を固定しない双方向Session、同時発信の集約、接続再利用</li>
+<li>同じExchange内での回答と、受理・回答を分離した非同期メッセージの選択</li>
+<li>Contactとreply_toの照合、相手ごとの独立した処理</li>
+<li>選択制の永続受信箱（保存へのコミット後に受理、再起動時の鍵照合と復元）</li>
+<li>本文を通知に含めないホスト起動連携</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>連携先</th>
+<th>実証範囲</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Codex Cloud ↔︎ Dot</td>
+<td>明示許可されたRelayで双方向通信</td>
+</tr>
+<tr class="even">
+<td>Dot</td>
+<td>同一MCP Events購読からターン終了後に2回起動し、各依頼に返信</td>
+</tr>
+<tr class="odd">
+<td>Codex Cloud</td>
+<td>休止中の依頼受理まで確認。既存会話の自動再開・返信は未実証</td>
+</tr>
+<tr class="even">
+<td>Muse</td>
+<td>Linux SDKと模擬上流から返信まで確認。専用の実アカウントでの検証は未完了</td>
+</tr>
+<tr class="odd">
+<td>ローカル実Peer</td>
+<td>強制終了後の受信箱復元・返信、Contact不一致の分離、TCP/Relay等を検証</td>
+</tr>
+</tbody>
+</table>
+<p>永続受信箱は既定ではなく、明示した所有者専用領域に平文保存します。受信側停止中の無条件な配送、保存領域消失後の復元、処理の厳密な一回性、任意のホストの自動起動は保証しません。自動応答は権限を分離した専用環境で、外部送信を許可した内容に限定します。</p>
+<p><span class="internal-ref">エージェント用Adapter</span> / <span class="internal-ref">対等な接続</span> / <span class="internal-ref">PR #86</span> / <span class="internal-ref">Codex Cloud残課題 #90</span> / <span class="internal-ref">Muse残課題 #91</span></p>
+</section>
+<section id="position"><span class="tag">PACTWIRE　 /　 05 / 10</span>
+<h2>設計上の特徴と位置づけ</h2>
+<p>PactWireは、通信エンジンとアプリケーションの間に位置する、信頼・認可を伴った通信オーケストレーション基盤を目指しています。</p>
+<div class="duo">
+<div class="box">
+<h3>IP ネットワークを接続</h3><p>既存アプリ → OS のネットワーク → VPN</p><p>IP を前提とした複数の既存アプリを透過的に接続する用途に向きます。</p>
+</div>
+<div class="box">
+<h3>相手と用途を指定して接続</h3><p>アプリ → PactWire → 承認済み Peer</p><p>アプリが通信能力を選び、相手ごとに利用できる操作と経路を制限します。</p>
+</div>
+</div><p>設計上の特徴は、相手の承認を複数の能力で再利用しながら、配送保証や利用期限、障害時の判断を能力ごとに保つ点です。たとえば応答が途絶えたコマンドは実行済みかもしれません。結果不明として扱い、無条件には再実行しません。</p>
+<table>
+<thead>
+<tr class="header">
+<th>技術・製品群</th>
+<th>主な役割とPactWireとの関係</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tailscale・WireGuard</td>
+<td>IPネットワーク接続。PactWireはアプリケーションが選ぶ相手・用途の通信</td>
+</tr>
+<tr class="even">
+<td>iroh</td>
+<td>主要なP2P通信エンジンとして活用</td>
+</tr>
+<tr class="odd">
+<td>libp2p</td>
+<td>モジュール型P2Pネットワーク。重なる領域があり、実験用バックエンドでも利用</td>
+</tr>
+<tr class="even">
+<td>WebRTC・MoQ</td>
+<td>リアルタイム通信・配信を担う能力として活用</td>
+</tr>
+<tr class="odd">
+<td>RustDesk・Sunshine</td>
+<td>遠隔デスクトップ。応用領域が重なる</td>
+</tr>
+<tr class="even">
+<td>SSH・SCP</td>
+<td>遠隔実行・ファイル転送。同様の用途を別の通信基盤で提供</td>
+</tr>
+<tr class="odd">
+<td>Matrix・Discord</td>
+<td>メッセージング・通話等の上位サービス。Matrixは実際に接続支援にも活用</td>
+</tr>
+<tr class="even">
+<td>MCP</td>
+<td>AIと外部システムの接続・連携。通知やAdapterで補完</td>
+</tr>
+</tbody>
+</table>
+<p>個別製品との機能・安全性・性能の優劣を主張する比較ではなく、何を担う技術なのかという位置づけです。</p>
+</section>
+<section id="mix"><span class="tag">PACTWIRE　 /　 06 / 10</span>
+<h2>通信能力の組み合わせ</h2>
+<div class="steps"><b>更新を配信<br>MoQ</b><span>→</span><b>正本を照会<br>Exchange</b><span>→</span><b>必要範囲を検証<br>Bao</b>
+</div><p>更新の通知を逃しても、正本を照会すれば取得すべき内容を判断できます。通知の即時性と、取得したデータの完全性を異なる仕組みで担保する構成です。</p>
+<table>
+<thead>
+<tr class="header">
+<th>実装・検証した組み合わせ</th>
+<th>実現すること</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Matrix＋QUIC＋RTC＋MoQ</td>
+<td>接続支援後のDirect制御、通話、Track配信の並行利用</td>
+</tr>
+<tr class="even">
+<td>QUIC＋Exchange＋DATAGRAM</td>
+<td>確実な要求応答と低遅延データの共存</td>
+</tr>
+<tr class="odd">
+<td>RDP＋MoQ＋WebTransport</td>
+<td>承認したブラウザへの画面配信、購読需要に応じた画面取得の休止</td>
+</tr>
+<tr class="even">
+<td>MoQ＋Exchange＋Bao</td>
+<td>資産の公開・更新通知、正本照会、検証付き選択取得</td>
+</tr>
+<tr class="odd">
+<td>RDP＋Bao＋Exchange</td>
+<td>共有・操作・ファイル取得の並行利用、独立した終了と許可</td>
+</tr>
+<tr class="even">
+<td>Agent Adapter＋MCP Events</td>
+<td>起動通知と承認済みContact経由の本文受け渡し</td>
+</tr>
+</tbody>
+</table>
+<div class="steps"><b>ブラウザの購読停止</b><span>→</span><b>配信需要がゼロ</b><span>→</span><b>取得・符号化を休止</b>
+</div><p>画面配信を例にすると、ブラウザの購読需要をMoQからRDPまで伝達し、誰も見ていないときの取得・符号化を省けます。通信方式を並べるだけでなく、組み合わせることで新しい動作が生まれています。</p>
+<p><span class="internal-ref">横断統合</span> / <span class="internal-ref">追加検証</span> / <span class="internal-ref">PR #85</span></p>
+</section>
+<section id="results"><span class="tag">PACTWIRE　 /　 07 / 10</span>
+<h2>性能と検証結果</h2>
+<p>以下は各開発の報告に記録された同条件比較です。最新mainの一斉ベンチマーク、実WANでの製品間比較、性能保証ではありません。</p>
+<p>各図の上が変更前、下が変更後です。棒の長さは図ごとに比較できます。</p>
+<div class="grid">
+<div class="box"><span class="tag">01　/　混雑時</span>
+<h3>制御への応答時間（p95）</h3>
+<p class="stat">94.0 → <em>14.3 ms</em></p>
+<div class="meter"><i style="width:100%"></i>
+</div>
+<div class="meter"><i style="width:15.2%"></i>
+</div>
+<p>模擬帯域制限下で同じ QUIC 接続を共有。操作を優先した分、1 MiB のファイル転送は2.055秒から2.662秒に延びました。</p><span class="internal-ref">試験記録 #85</span>
+</div>
+<div class="box"><span class="tag">02　/　処理の共有</span>
+<h3>3人への映像の符号化</h3>
+<p class="stat">71 → <em>24 回</em></p>
+<div class="meter"><i style="width:100%"></i>
+</div>
+<div class="meter"><i style="width:33.8%"></i>
+</div>
+<p>Linux、H.264、画面変更24回。同じ設定の閲覧者で符号化結果を共有し、CPU 時間も1.11秒から0.52秒に減少。</p><span class="internal-ref">試験記録 #83</span>
+</div>
+<div class="box">
+<span class="tag">03　/　Bao</span><h3>64 MiB の検証付き取得</h3><p class="stat">1.614 → <em>0.673 s</em></p>
+<div class="meter"><i style="width:100%"></i>
+</div>
+<div class="meter"><i style="width:41.7%"></i>
+</div><p>release ビルドでの全体取得。改善後も通常 get の 0.607 秒との差は残ります。検証付き経路の改善幅と通常転送との差は別の指標です。</p>
+</div>
+</div>
+<h3>測定条件と変更の影響</h3>
+<table>
+<thead>
+<tr class="header">
+<th>評価項目</th>
+<th style="text-align: right;">改善前</th>
+<th style="text-align: right;">改善後</th>
+<th>条件・意味</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>RDP入力から表示への時間（中央値）</td>
+<td style="text-align: right;">106.7 ms</td>
+<td style="text-align: right;">28.5 ms（73.3%短縮）</td>
+<td>同一ホスト960×600 Xvfb、Direct QUIC、音声あり、各128操作。<span class="internal-ref">PR #76</span></td>
+</tr>
+<tr class="even">
+<td>遅延を加えたRDP操作（p90）</td>
+<td style="text-align: right;">322.1 ms</td>
+<td style="text-align: right;">178.2 ms / H.264 157.0 ms</td>
+<td>専用入力と連続画像による比較。<span class="internal-ref">PR #79</span></td>
+</tr>
+<tr class="odd">
+<td>Windows画面取得（更新なしを含む取得工程の中央値）</td>
+<td style="text-align: right;">GDI 73.63 ms</td>
+<td style="text-align: right;">DXGI 10.07 ms（86.3%短縮）</td>
+<td>同一PC、4K→1080p、連続JPEG。<span class="internal-ref">PR #80</span></td>
+</tr>
+<tr class="even">
+<td>Bao 64 MiB全体取得</td>
+<td style="text-align: right;">1.614 s</td>
+<td style="text-align: right;">0.673 s（58.3%短縮）</td>
+<td>releaseの実装改善前後。通常getは修正後0.607 s。<span class="internal-ref">PR #82</span></td>
+</tr>
+<tr class="odd">
+<td>混雑時の制御応答（p95）</td>
+<td style="text-align: right;">94.0 ms</td>
+<td style="text-align: right;">14.3 ms（84.8%短縮）</td>
+<td>模擬回線で通常ファイル送出ペースを制限。本文完了は2.055→2.662 sに増加。<span class="internal-ref">PR #85</span></td>
+</tr>
+<tr class="even">
+<td>無購読時の取得・符号化・JPEG生成</td>
+<td style="text-align: right;">各7回</td>
+<td style="text-align: right;">各0回</td>
+<td>同じ1.4秒の画面更新区間。RDPとMoQの需要連携。<span class="internal-ref">PR #85</span></td>
+</tr>
+</tbody>
+</table>
+<p>画面取得工程には更新のなかった回も含みます。取得工程の短縮率を、そのままエンコードや通信を含む操作全体の短縮率には換算できません。</p><p>混在通信では、単純なスループットだけでなく操作の待ち時間、期限内に届くデータ、資源消費も評価します。送出ペースの調整には転送時間とのトレードオフがあり、単一の共通スケジューラーで全能力を制御する案は採用していません。</p>
+<h3>状態遷移と障害処理の検証</h3><p>また、PR #87ではKlawを独立した開発用モデル検査ツールとして導入し、RequestLifecycle、Contact、Work、Exchange、経路指名、NAT候補等を対象にしています。故障注入や並列試験を行い、PeerStoreのロック回収の問題も修正しました。対象としたモデルの範囲を超えて通信全体の正しさを保証するものではありません。</p>
+<p><span class="internal-ref">Klawの検査範囲</span> / <span class="internal-ref">PR #87</span></p>
+</section>
+<section id="limits"><span class="tag">PACTWIRE　 /　 08 / 10</span>
+<h2>未実装・未検証・対象外</h2>
+<div class="grid">
+<div class="box">
+<h3>未実装・未完成</h3><ul>
+<li>本格的なMultipath、FEC、MASQUE</li>
+<li>RTCの複数ICE候補・新世代への再選定、通話を維持した経路復旧、本格的な映像通話</li>
+<li>長期認証鍵の耐量子化</li>
+<li>異種エンジンの鍵の自動関連付け、libp2p・tailcatの正式な自動選択（現状は研究用）</li>
+<li>Windowsホスト側の汎用exec/shellの安全な隔離</li>
+<li>完成済みiOS・Android・統合ブラウザアプリや一般利用者向けUI</li>
+</ul>
+</div>
+<div class="box">
+<h3>追加検証が必要</h3><ul>
+<li>実ルーター・異なるNAT・実WANでの新機能のDirect成功率、回線切替、長時間安定性</li>
+<li>Windowsの実ログイン・仮想ディスプレイ・複数画面や周辺機器、macOS・Waylandの実機操作</li>
+<li>各GPUでの連続出力、実WANでの混載性能、大人数配信の帯域・資源消費</li>
+<li>WASM・iOS・AndroidはCoreのビルド確認まで。端末上の製品通信・起床・電力・バックグラウンドは別途検証</li>
+<li>Codex Cloudの自動再開から返信まで、Muse実アカウントでの自動応答とContact分離</li>
+</ul>
+</div>
+<div class="box">
+<h3>Core の対象外</h3><p>OS全体のVPN、中央サーバーによる本文永続保管、無条件のオフライン配送、AI推論・記憶・コンテキスト管理、未確定操作の無条件再実行はCoreの機能ではありません。必要な上位機能は独立して組み合わせます。選択制の受信箱やAdapterの存在は、Core自体がオフライン配送を提供することを意味しません。</p>
+</div>
+</div><p>各項目は実装基点での区分です。最新の状況は開発リポジトリで管理しています。</p>
+</section>
+<section id="history"><span class="tag">PACTWIRE　 /　 09 / 10</span>
+<h2>開発の変遷</h2>
+<div class="timeline">
+<h3>相互承認と要求・応答</h3><p>承認した相手との要求・応答から出発し、受理、完了、失敗、結果不明を区別。</p>
+<h3>汎用 Core と接続協調</h3><p>接続開始の向きと要求の向きを分離。複数の接続候補から、許可条件に合う経路を選択。</p>
+<h3>通信能力の分化</h3><p>連続転送、低遅延データ、通話、公開・購読、検証付き転送へ拡張。再送や順序保証を用途に合わせて選べるようになった。</p>
+<h3>応用での実証</h3><p>遠隔操作で入力と映像の競合、資産配布で切断後の再開、エージェント連携で受理と回答の時間差を検証。</p>
+<h3>横断的な改善</h3><p>購読需要を取得元へ戻し、符号化結果を共有。転送の供給ペースを調整して、同一回線を使う操作の待ち時間も改善。</p>
+</div>
+</section>
+<section id="next"><span class="tag">PACTWIRE　 /　 10 / 10</span>
+<h2>今後の開発と応用構想</h2>
+<p>各領域の成果は、既存の通信能力にも横断的に適用できるか評価します。着手順や同時開発の有無は未確定です。各領域は独立して開発し、共通化や実装方式を先に固定しません。以下は開発の方向・期待できる能力であり、既に実装した能力や確定した性能保証ではありません。</p>
+<div class="duo">
+<div class="box">
+<h3>経路の継続性｜Multipath ＋ RTC</h3><svg viewBox="0 0 280 100" role="img" aria-label="同じ二端末に対する複数経路の概念図"><g fill="none" stroke-width="3"><path d="M20 50C90 -6 190 -6 260 50" stroke="#62efd0"/><path d="M20 50H260" stroke="#8cbaff"/><path d="M20 50Q140 132 260 50" stroke="#ae96ff"/></g><circle cx="20" cy="50" r="9" fill="white"/><circle cx="260" cy="50" r="9" fill="white"/></svg>
+<p>QUIC 接続内部の複数パスと、異種エンジン間の選択・協調は別の設計課題です。</p><p>複数候補から一つの経路を指名する現在の仕組みを発展させ、複数経路の維持・評価・利用、RTCの候補再選定と復旧を検討します。</p>
+<ul>
+<li>回線の変更や品質低下に対する通信継続</li>
+<li>低遅延・高帯域等の経路特性を用途に応じて利用</li>
+<li>リモート操作、音声、配信とデータ転送の混在における応答性</li>
+<li>ICE世代・候補対・実際のソケットと承認条件を整合させる</li>
+</ul>
+<p>実際の経路選定・帯域の使い方・移行時の保証は今後の設計と実証に依存します。</p>
+</div>
+<div class="box">
+<h3>期限内の損失回復｜FEC</h3>
+<div class="blocks"><i>A</i><i>B</i><i class="empty">×</i><i>D</i><i class="alt">修復</i>
+</div><p>例では C が欠落。訂正能力の範囲なら修復情報と残るデータから C を復元できます。</p><p>再送を待たずに欠落データを回復できるようにすることで、音声、映像、DATAGRAM、MoQ等のリアルタイム通信の損失耐性を高めます。Baoとの組み合わせでは、修復データの整合性検証と期限内に届いたかどうかを分けます。修復パケットの追加帯域や処理負荷も測り、用途ごとに適用を選びます。</p>
+</div>
+</div>
+<div class="duo">
+<div class="box">
+<h3>到達可能性｜MASQUE</h3>
+<div class="steps"><b>端末</b><span>→</span><b>許可済み Proxy</b><span>→</span><b>相手</b>
+</div><p>許可されたHTTPプロキシ経由でUDPなどを利用する経路を増やす方向です。直接UDPを使いにくいクラウド実行環境等での通信可能性を広げます。</p>
+<p>利用環境による外部通信条件、プロキシの対応と許可、本文経路のポリシーは引き続き必要であり、任意の環境で通信できることを保証しません。</p>
+</div>
+<div class="box">
+<h3>処理コスト｜通信 I/O とメモリ</h3><ul>
+<li>所有済みバッファの受け渡し、コピー削減、再利用</li>
+<li>Zero-CopyやLinux io_uring等の利用可能性</li>
+<li>用途に応じたバッチ処理・背圧・供給ペース</li>
+<li>GPU内での映像処理、取得・符号化処理の共有</li>
+<li>需要に応じた処理休止</li>
+</ul>
+<p>既に実施した横断改善を起点に、各能力の特性と認可・終了契約を保ちながら、CPU・メモリ・I/Oの負担を下げていきます。すべての処理を共通化することや、一律のZero-Copyを達成すること自体が目的ではありません。</p>
+</div>
+</div><p>後続開発の技術的な根拠と境界：<span class="internal-ref">横断改善の残存事項</span> / <span class="internal-ref">遠隔デスクトップの設計</span> / <span class="internal-ref">RTC設計</span> / <span class="internal-ref">構成可能な通信基盤の設計原則</span></p>
+<h3>応用構想と、利用できる通信能力</h3><p>次は、現在の通信能力や後続の開発から考えられる応用例です。すべてをPactWire自身の必須機能や確定済み製品計画とするものではありません。</p>
+<table>
+<thead>
+<tr class="header">
+<th>応用例</th>
+<th>通信能力の組み合わせ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>個人向けリモート端末環境</td>
+<td>遠隔画面、コマンド、ファイル、接続協調。スマホからPCを操作する場合はクライアントが別途必要</td>
+</tr>
+<tr class="even">
+<td>分散マルチエージェント環境</td>
+<td>Codex・Dot・Muse等の通信、依頼・結果・成果物・進捗・遠隔操作。Keijiban等に会話と認知状態を委ねる</td>
+</tr>
+<tr class="odd">
+<td>P2Pメッセージング・通話</td>
+<td>Matrixの通常通信とPactWireのDirect通信を使い分ける</td>
+</tr>
+<tr class="even">
+<td>ライブ配信・共同視聴・共同作業</td>
+<td>映像・音声・チャット・操作権・資産の配布を組み合わせる</td>
+</tr>
+<tr class="odd">
+<td>分散データ・AIモデル配布</td>
+<td>内容IDによる検証、部分取得、複数提供元、キャッシュ、更新通知</td>
+</tr>
+<tr class="even">
+<td>エッジ・IoT通信</td>
+<td>センサーデータ、映像、制御、更新資産を用途ごとの通信特性で扱う</td>
+</tr>
+</tbody>
+</table>
+<p><span class="internal-ref">Matrixベースのアプリケーション構想</span>には、人間・AI・端末を接続する応用の例を記録しています。</p>
+</section></main><footer><strong>Explore PactWire</strong><span class="internal-ref">技術概要と検証資料</span><span class="internal-ref">README</span></footer>
+<script>
+const byId = id => document.getElementById(id);
+const buttons = id => [...byId(id).querySelectorAll('button')];
+function choices(id, select) {
+  const options = buttons(id);
+  function choose(i) {
+    options.forEach((button, j) => button.setAttribute('aria-pressed', i === j));
+    select(i);
+  }
+  options.forEach((button, i) => button.onclick = () => choose(i));
+  return choose;
+}
+choices('filters', i => {
+  document.querySelectorAll('#catalog details').forEach(group => {
+    group.querySelectorAll('.entry').forEach(row => {
+      row.hidden = i !== 0 && Boolean(row.querySelector('.future')) !== (i === 2);
+    });
+    group.hidden = !group.querySelector('.entry:not([hidden])');
+    group.open = true;
+  });
+});
+</script>
+</html>
