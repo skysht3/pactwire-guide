@@ -1,686 +1,1222 @@
 <!doctype html>
 <html lang="ja">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Explore PactWire — 通信能力・信頼モデル・検証結果</title>
-<meta name="description" content="承認した相手と直接つながる汎用 P2P 通信基盤。接続と中継の選択、必要な部分だけを検証して読む方法、通話・配信・遠隔操作の組み合わせを実測例とともに紹介します。">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 182 182'%3E%3Cimage href='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/wAARCAC2AlgDASIAAhEBAxEB/8QAHAABAAICAwEAAAAAAAAAAAAAAAYHAQUCBAgD/8QASxAAAQMDAQQGBQcJBgYCAwAAAQACAwQFEQYHEiExE0FRYXGRFCKBobEyNlJydMHRFSNCYnOCk7LCFhcmZIOSJTNDU1XhNPA1RdL/xAAaAQEBAAMBAQAAAAAAAAAAAAAAAQIDBQQG/8QAKhEBAAICAQMDAwQDAQAAAAAAAAECAxEEEiExBRNRMkFxFCIzYUKhseH/2gAMAwEAAhEDEQA/ALcREQEREBERARF1ay5UdAM1dVDB+0eAiTMR5dpFrINR2ipfuQ3Gmc7s6QD4rZAgjIOQUItE+JZRERRERAREQYWURAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQFhZRAREQEREBERAREQEREBERAREQEREBERAREQEREBEWs1DcTarHV1bTh8bPU+seA95RLTFY3KLaw1pJRzPt9qeBK3hLOP0T9Fvf3qvpJ5JpC+Z7pHu4lzjkn2rg6QvJLiSScknrK4Er0xEQ4OXLbLbdnLIC3dg1TX2Sdu7I6alz68Dzwx+r2FaHKF3YkxtjW1qTusr7t9fT3Ohiq6V+9FIMjtHaD3rsqtNmVzkZWVVukcTHIzpmDscMA+YI8lZa89o1Oncw5PcpFhERRtF0rldaW1QdLVSbufktHFzj3BdiqqI6SmlnlOGRtLnHuCqq53Oa6Vj6mYnJ4Nb1Nb1ALOlep4eby/09dR5lIarXNTISKWnjib1GT1iuvDra5RvzKyCRvZukfeozvIXLd0VcKeZyJnfUsuz6npLq4ROzBUHkx54O8Ct4qXDnZBa4gg5BHUrM0td3XS3YmdmogO68/SHUVqvTXeHX4XNnLPt5PLeIiLW6giIgIiIMLKIgIiICwsogIiICwsogIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgwsoiAiIgIiICIiAiIgIiICIiAiIgIiICIiAozr+N0mlKjHJr2Od4byky6lzoWXO3VFHLwZOwsJ7M8irHaWGSvVWYUMSByXHK+1dQzW2slpKlpbNE7dcO3vHcV1iV6NuF06nTkSsZWFxzxRdJXs8L36siDRwbDIXeGMfEhXAoLs3sb6Skluk7C19UA2IEcQwdftPwU6Wi87l1+NXpxwIiLF6Gg1nMYtPSgcnva0+Gf8A0q1L1aepaE3CxVMLBmQN32jtI4qqCcLdjns4HqdZ92J/pyLlguXDeWC5bHN6XPeKlGg5XtvUsefVfCSR4EKJ7ymezyje+aqrnD1GjomHtPM/d5rC/h6+HSZz10nyIi0PphERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERBhZREBERARFhBlERAREQEREBERAREQEREBERARcJJGRML5HtY0c3OOAFoqzW1koyW+ldM4dULS738lYiZ8MLXrT6p0zqXSlJqGEPcehq2DDJgOrsI6wqzr9E32hkcDRuqIxykpzvA+zn7lN37SaDJEdHUuHeWj718v7y6QHBt8/+9qzjqh48luPedzPdAqfTN6qZdyO11Xi5m6PMqY6f2bFk7Kq9ua4NORTMOQT+sfuC7jtpdGOPoE5/fasDafSH/wDX1H+9qs9Usafp6zvq2nLWhrQ1oAAGAB1LKgzdptGTxt9QB9dq71LtEss7g2Z01MT1yMyPMZWHTL1xyMU9oslaL4UtZT10ImpZo5ozycx2QvusW4wq/wBWaSmjmfXWyMyRuO9JC0cWnrIHWO5WAscBzVidNObDXNXpso3B6xgjmCsEgc1Z93qtMvkPpzYJpRz6Nu87zC1MFXpGKQObb3ZHW+MuHvK2xafhxL8albanJCNWSwVl8nAhYY6cH153D1QO7tKte30EFtooqWmbuxxjA7T2k9619LqWzyBscdSyLHANe0sH4Lbse2Rocxwc08iDkFa7TM+XU4mLFSN0ncuSIixe0REQEREBERAREQEREBYWUQEREBERAREQEREBERAREQEREBERAREQEREBERBhZREBERAREQEREBERAREQEREBERAREQEREBERAUe1HqylsTehaBPWOGREDwb3uPV4LnqvUDbDbd5hBqpstiaertce4KoJppJ5nyyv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' width='600' height='182'/%3E%3C/svg%3E">
+<title>Explore PactWire — 通信の仕組みと実測比較</title>
+<meta name="description" content="PactWire は相互に承認した端末やプログラムをつなぐ汎用 P2P 通信基盤です。直接通信と接続支援の違い、検証付き取得、観測、実行、配送の組み合わせを図と実測値で比較できます。">
 <style>
-:root{color-scheme:dark;--ink:#f3f8fc;--mint:#62efd0;--blue:#8cbaff;--line:#283945;--muted:#afc2cf;--panel:#101e2a}
-*{box-sizing:border-box}
-body{margin:0;background:#08111a;color:var(--ink);font:16px/1.9 Arial,"Noto Sans CJK JP",sans-serif}
-main,header,footer{width:min(1140px,90%);margin:auto}
-header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:20px}
-header{padding:22px 0;border-bottom:1px solid var(--line)}
-a{color:var(--mint);text-underline-offset:5px}
-nav a,header>a{color:var(--ink);text-decoration:none;font-size:14px}
-header>a{display:flex;align-items:center;gap:10px;font:bold 22px Arial;letter-spacing:-1px}
-a:hover{text-decoration:underline}
-section{padding:78px 0;border-bottom:1px solid var(--line)}
-h1,h2,h3,p{margin:0 0 18px}
-h1{font:bold clamp(56px,7vw,96px)/.98 Arial;letter-spacing:-.065em;margin:24px 0}
-h1 span,em{color:var(--mint);font-style:normal}
-h2{font-size:clamp(26px,3.4vw,42px);letter-spacing:-.04em;line-height:1.42}
-h3{font-size:21px;line-height:1.55}
-p,li{color:var(--muted);text-wrap:pretty}
-h2,h3{text-wrap:balance}
-.small,small{font-size:13px;color:var(--muted)}
-.tag{display:block;color:var(--mint);font:600 12px/1.6 monospace;letter-spacing:.11em;margin-bottom:16px}
-.lead{font-weight:bold;font-size:clamp(19px,2.1vw,25px);color:var(--ink)}
-
-.cta,button{display:inline-block;border:1px solid #415768;border-radius:8px;background:#132432;padding:11px 17px;color:var(--ink);font-weight:600;line-height:1.5;font-family:inherit;font-size:15px;text-decoration:none;cursor:pointer}
-
-button:hover{border-color:var(--mint)}
-:focus-visible{outline:3px solid #ffd385;outline-offset:4px}
-svg{display:block;width:100%;height:auto}
-svg text{font-family:monospace;fill:var(--ink)}
-figure{margin:0}
-figcaption{font-size:13px;color:var(--muted);text-align:center}
-.box{padding:clamp(18px,3vw,34px);background:linear-gradient(125deg,#132736,#0d1b27);border:1px solid #294051;border-radius:18px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:32px}
-.box p:last-child{margin:0}
-.controls{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0}
-.flow{stroke-dasharray:4 23;animation:travel 2s linear infinite}
-@keyframes travel{to{stroke-dashoffset:-108}}
-@media(prefers-reduced-motion:reduce){.flow{animation:none}}
-.steps{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:22px 0}
-.steps b{background:#203a48;color:#fff;text-align:center;flex:1;border-radius:10px;padding:16px 0;font-size:15px}
-.blocks{display:flex;gap:5px;margin:26px 0}
-.blocks i{flex:1;text-align:center;font:600 17px/50px monospace;color:#07141d;background:var(--mint);border-radius:5px}
-.blocks i.alt{background:var(--blue)}
-.blocks i.empty{background:#2b4050;color:white}
-details{border-top:1px solid var(--line)}
-summary{cursor:pointer;padding:20px 0;font-size:19px;font-weight:bold}
-summary:hover,summary::marker{color:var(--mint)}
-.entry{display:grid;grid-template-columns:32% 1fr auto;gap:16px;align-items:center;padding:13px 0;border-top:1px solid var(--line);font-size:15px}
-.entry span{color:var(--muted)}
-.entry small{padding:1px 10px;border-radius:15px;color:var(--mint);background:#11342f;white-space:nowrap}
-.entry .future{background:#342e20;color:#ffd490}
-.meter{background:#263945;border-radius:5px;margin:6px 0 14px;height:9px}
-.meter i{display:block;background:var(--mint);border-radius:5px;height:100%}
-.meter:first-of-type i{background:#7792a8}
-strong{color:var(--ink)}
-.stat{font:600 clamp(23px,2.4vw,32px)/1.6 Arial;letter-spacing:-.04em}
-footer{padding:36px 0 60px;flex-wrap:wrap}
-[hidden]{display:none!important}
-@media(max-width:960px){
-.grid{grid-template-columns:1fr}
-nav{gap:12px}
-.entry{grid-template-columns:1fr auto;gap:6px}
-.entry span{grid-row:2;grid-column:1/-1}
+:root {
+  color-scheme:dark;
+  --bg:#080f17; --paper:#0e1925; --raised:#132331; --line:#293a4a; --ink:#eff6fc;
+  --soft:#c1d0dc; --muted:#9fb2c5; --mint:#63efd0; --sky:#86baff; --gold:#ffc687;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono","Noto Sans Mono CJK JP",monospace;
+  --pad:clamp(18px,3.3vw,40px); --gap:clamp(16px,2.6vw,32px);
+  background:var(--bg); scroll-padding-top:86px;
 }
-@media(max-width:540px){
-header{flex-wrap:wrap;gap:15px}nav{width:100%;justify-content:space-between}
-nav{gap:4px}nav a{font-size:13px}
-body{font-size:15px}
-.steps{gap:4px}.steps b{font-size:13px}
-button{padding:10px 12px}
+* { box-sizing:border-box }
+body,h1,h2,h3,h4,p,figure,dl,dd,ul,ol { margin:0 }
+body {
+  color:var(--ink); font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI","Noto Sans CJK JP",sans-serif;
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere; line-break:strict;
 }
+.wrap { width:min(1160px,90%); margin-inline:auto }
+a { color:var(--mint); text-underline-offset:4px; text-decoration-thickness:1px }
+a:hover { color:white }
+button,input { font:inherit; color:inherit }
+button,summary { cursor:pointer; touch-action:manipulation }
+button { border:0; background:none; padding:0 }
+:focus-visible { outline:3px solid var(--sky); outline-offset:4px }
+::selection { background:#306b69; color:#fff }
+[hidden] { display:none!important }
+.skip { position:absolute; left:8px; top:-100px; padding:10px; background:var(--bg); z-index:10 }
+.skip:focus { top:5px }
+svg { display:block; max-width:100%; height:auto }
+.ico { width:1.25em; height:1.25em; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+.flex,.logo,.links,.actions,.action,.section-hd,.topic,.note,.line-key { display:flex; align-items:center }
+header { position:sticky; top:0; z-index:5; border-bottom:1px solid var(--line); background:#080f17f7 }
+header .wrap,footer .wrap { display:flex; align-items:center; justify-content:space-between; gap:22px }
+header .wrap { min-height:68px }
+header a,footer a { text-decoration:none }
+.logo img { display:block; width:138px; height:auto; border-radius:5px }
+.links { gap:clamp(18px,2.6vw,36px) }
+.links a,.repo { font-size:14px; font-weight:600; color:var(--soft) }
+.links a:hover,.links a[aria-current],.repo:hover { color:var(--mint) }
+.repo { gap:8px }
+#menu { display:none }
+.hero {
+  position:relative; background:radial-gradient(ellipse at 72% 50%,#0c2e3c88,transparent 56%);
+  border-bottom:1px solid var(--line);
+}
+.hero .wrap { display:grid; grid-template-columns:43fr 57fr; align-items:center; padding-block:clamp(38px,5vw,74px); gap:14px }
+.eyebrow,.number,.kicker { font:600 12px/1.45 var(--mono); color:var(--mint); letter-spacing:.14em }
+.eyebrow { display:flex; align-items:center; gap:12px }
+.eyebrow::before { content:""; width:34px; height:2px; background:currentColor }
+h1 { font:bold clamp(68px,7.15vw,102px)/.96 Arial,sans-serif; letter-spacing:-.048em; margin:20px 0 23px }
+h1 span { display:block; color:var(--mint) }
+.lead { line-height:1.85; color:var(--soft); max-width:26em; font-size:clamp(16px,1.32vw,18px); text-wrap:pretty }
+.actions { gap:24px; flex-wrap:wrap; margin-top:28px }
+.action { gap:10px; font-size:15px; font-weight:bold; padding:11px 0; text-decoration:none; color:var(--ink) }
+.action:first-child { background:var(--mint); color:#06201e; padding-inline:20px; border-radius:8px }
+.action:first-child:hover { background:#a0ffea }
+.action:not(:first-child):hover { color:var(--mint) }
+.network { position:relative; isolation:isolate }
+.network svg { width:100%; overflow:visible }
+.network text { fill:var(--ink); font-weight:600; font-size:18px; text-anchor:middle }
+.network .minor { font:15px var(--mono); fill:var(--soft) }
+.network .direct { fill:var(--mint); font:700 21px var(--mono); letter-spacing:.08em }
+.network figcaption { color:var(--muted); text-align:center; font-size:13px }
+section.wrap { padding-block:clamp(42px,5.4vw,76px); border-bottom:1px solid var(--line) }
+#mix { padding-top:clamp(30px,3.6vw,52px) }
+.section-hd { gap:16px; margin-bottom:26px; flex-wrap:wrap }
+.number { display:inline-block; letter-spacing:.02em; font-size:16px; padding-right:16px; border-right:1px solid #476072 }
+h2 { font-size:clamp(25px,2.6vw,35px); line-height:1.45; letter-spacing:.01em }
+h3 { font-size:clamp(20px,1.8vw,24px); line-height:1.5; letter-spacing:.01em }
+h4 { font-size:17px; line-height:1.6 }
+.intro { max-width:58em; margin:-10px 0 22px; color:var(--soft) }
+p + p { margin-top:10px }
+.kicker { color:var(--sky); font-size:12px; letter-spacing:.06em }
+strong { color:var(--ink) }
+.mint { color:var(--mint) }
+.gold { color:var(--gold) }
+.blue { color:var(--sky) }
+.panel { border:1px solid var(--line); border-radius:16px; background:var(--paper) }
+#results { scroll-margin-top:6px }
+#cases,.bulk,#filters,.js-only { display:none }
+.enhanced #cases { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-bottom:1px solid var(--line) }
+.enhanced .bulk,.enhanced .js-only,.enhanced #filters { display:flex; align-items:center; gap:8px }
+.bulk { margin-left:auto; color:var(--soft); font-size:14px; padding:7px 0 }
+.topic { position:relative; gap:11px; justify-content:center; font-weight:600; padding:20px 6px; color:var(--muted) }
+.topic .ico { width:23px; height:23px }
+.topic[aria-pressed=true] { color:var(--mint); background:#12333770 }
+.topic:first-child { border-top-left-radius:15px }
+.topic:nth-child(4) { border-top-right-radius:15px }
+.topic[aria-pressed=true]::after { content:""; position:absolute; bottom:-1px; width:100%; height:3px; background:var(--mint) }
+.topic:hover,.bulk:hover { color:var(--ink) }
+.topic:focus-visible { outline-offset:-5px }
+.case + .case { border-top:1px solid var(--line) }
+.enhanced #examples:not(.all) .case { border-top:none; scroll-margin-top:160px }
+.case-grid { display:grid; grid-template-columns:1.1fr 1fr; gap:var(--pad); padding:var(--pad) }
+.case-grid > * { min-width:0 }
+.case-grid > figure { border-left:1px solid var(--line); padding-left:var(--pad) }
+.case h3 { margin:7px 0 13px; text-wrap:balance }
+.case p,.pair p { font-size:15px; color:var(--soft) }
+.case-grid .foot { font-size:14px; color:var(--muted); margin-top:16px }
+.measure-head { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--soft); font-size:15px; font-weight:600 }
+.difference { font:bold clamp(24px,2.5vw,34px)/1.1 Arial,sans-serif; letter-spacing:-.035em; color:var(--mint); white-space:nowrap }
+.bars { margin:22px 0 18px }
+.bars > div { display:grid; grid-template-columns:1fr auto; align-items:baseline; column-gap:10px; row-gap:6px; margin-top:16px }
+.bars dt { font-size:14px; color:var(--soft) }
+.bars dd { font:600 18px/1.2 var(--mono); text-align:right }
+.bars > div::after { grid-column:1/-1; content:""; background:linear-gradient(to right,var(--fill,#7d96ae) var(--value),#203243 var(--value)); height:12px; border-radius:3px }
+.bars .selected { color:var(--mint); --fill:var(--mint) }
+.bars .selected dt { color:var(--mint) }
+.bars .alt { --fill:var(--sky) }
+.note { align-items:flex-start; gap:10px; font-size:14px; color:var(--soft); line-height:1.72 }
+.note .ico { margin-top:3px; color:var(--gold); width:18px; height:18px }
+.strip { display:flex; gap:8px; font-size:14px; color:var(--ink); align-items:center; justify-content:space-between; margin:20px 0 14px }
+.strip b { font-weight:600; text-align:center }
+.strip i { flex:1; height:1px; min-width:14px; background:#567182; position:relative }
+.strip i::after { content:""; position:absolute; width:6px; height:6px; right:1px; top:-3px; border-top:1.5px solid #7493a5; border-right:1.5px solid #7493a5; transform:rotate(45deg) }
+.tiles,.frames { display:grid; gap:4px; margin:10px 0 }
+.tiles { grid-template-columns:repeat(16,1fr) }
+.tiles span { height:45px; background:repeating-linear-gradient(125deg,#193947 0 4px,#244857 4px 6px); border:1px solid #41697d; border-radius:4px }
+.tiles .changed { background:var(--mint); border-color:var(--mint) }
+.range { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; text-align:center; margin:16px 0 8px; font-size:14px }
+.range b { grid-column:span 2 }
+.range span { padding:6px 0; background:#163738; color:var(--mint); border-bottom:2px solid }
+.range .free { color:var(--muted); background:none; border:1px dashed #617181 }
+.line-key { color:var(--soft); font-size:13px; justify-content:space-between; flex-wrap:wrap; gap:4px 12px }
+.line-key span { display:inline-flex; align-items:center; gap:7px }
+.line-key span::before { content:""; width:10px; height:10px; border-radius:2px; background:currentColor; flex:none }
+.line-key .hatch::before { background:repeating-linear-gradient(125deg,#193947 0 3px,#698b9f 3px 5px); border:1px solid #698b9f }
+.line-key .skipped::before { background:none; border:1px dashed var(--muted) }
+.frames { grid-template-columns:repeat(8,1fr); margin:20px 0 8px }
+.frames span { display:grid; place-items:center; aspect-ratio:1.3; color:var(--muted); border:1px dashed #506475; font:14px var(--mono); border-radius:4px }
+.frames .hit { color:var(--mint); background:#123735; border:2px solid var(--mint); font-weight:bold }
+.case-grid.lifetime { align-items:center; padding-block:var(--gap); border-bottom:1px solid var(--line) }
+.gantt { display:grid; grid-template-columns:auto repeat(4,1fr); align-items:center; gap:7px 3px; font-size:13px; text-align:center; color:var(--muted) }
+.gantt b { text-align:left; padding-right:6px; color:var(--soft); font-weight:500 }
+.gantt i { background:var(--sky); border-radius:3px; height:13px; grid-column:span 4 }
+.gantt .on { grid-column:span 1 }
+.gantt .gap { border:1px dashed #839eb7; font-style:normal; height:auto; background:none; grid-column:span 1 }
+.gantt .task { grid-column:span 2; background:var(--gold) }
+.gantt .resume { grid-column:span 2 }
+.retrieval .kicker { color:var(--mint) }
+.retrieval .strip { color:var(--mint); margin:14px 0 0 }
+.retrieval .strip small { display:block; color:var(--soft); font-size:inherit; font-weight:400 }
+.retrieval .bars dt small { display:block; font-size:13px; color:var(--muted) }
+.packet-route { margin:20px 0 10px; display:grid; grid-template-columns:auto 1fr auto; gap:10px 16px; align-items:center; font-size:14px }
+.packet-route strong { font-weight:500 }
+.packets { display:flex; justify-content:space-between; gap:5px }
+.packets span { flex:1; height:19px; background:var(--sky); border-radius:3px }
+.packets span:first-child,.packets span:nth-child(5) { background:var(--mint); box-shadow:inset 0 0 0 3px #123735; border:1px solid var(--mint) }
+.packets.extra span:not(:first-child,:nth-child(5)) { background:none; border:1px dashed #496075 }
+.case > details { padding-inline:var(--pad) }
+details { border-top:1px solid var(--line) }
+summary { display:flex; align-items:center; justify-content:space-between; gap:14px; list-style:none; padding:17px 0; font-weight:600; color:var(--ink) }
+summary::-webkit-details-marker { display:none }
+summary::after { content:""; flex:none; width:8px; height:8px; margin:0 5px 4px; border:solid var(--mint); border-width:0 2px 2px 0; transform:rotate(45deg) }
+details[open] > summary::after { transform:rotate(225deg); margin-block:4px 0 }
+summary:hover,details[open]>summary { color:var(--mint) }
+.case > details > summary { font-size:15px }
+.body { padding:2px 0 25px; color:var(--soft); font-size:15px }
+.body h4 { color:var(--ink); margin:20px 0 8px }
+table { width:100%; border-spacing:0; table-layout:fixed; font-size:15px; color:var(--soft); line-height:1.7 }
+th,td { text-align:left; vertical-align:top; padding:14px 16px; border-bottom:1px solid var(--line) }
+th { color:var(--ink); font-weight:600 }
+thead th { font-size:14px; color:var(--muted); background:#12202f; vertical-align:middle }
+tbody tr:last-child > * { border-bottom:none }
+tbody tr:hover { background:#18293777 }
+table + p,table + .note { margin-top:14px }
+caption { text-align:left; font-weight:600; color:var(--ink); padding-bottom:8px }
+.numeric :is(td,th):not(:first-child) { text-align:right }
+.numeric td { font:15px/1.7 var(--mono); white-space:nowrap }
+.numeric th:first-child { width:33% }
+.numeric tr.best > * { background-color:#163138; color:var(--mint) }
+.numeric thead small { font:inherit; display:block }
+.fine { margin-top:14px; color:var(--muted); font-size:14px }
 
-body{overflow-wrap:anywhere}
-section{padding:60px 0}
-header{flex-wrap:wrap}
-h1{font-size:clamp(38px,6vw,78px)}
-h3{margin:36px 0 12px;color:var(--mint)}
-.box h3{margin-top:0}
-p,li{max-width:53em}
-p.small{font-size:14px}
-.stat em{white-space:nowrap}
-a{text-decoration-thickness:1px}
-.duo,.contents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:24px 0}
-.contents{gap:0 32px}
-.contents a{padding:9px 0;border-bottom:1px solid var(--line);color:white;text-decoration:none}
-.contents a:hover{color:var(--mint)}
-.contents em{font:14px monospace;margin-right:16px}
-table{width:100%;border-collapse:collapse;margin:18px 0 28px;line-height:1.7;font-size:15px}
-th,td{padding:13px;text-align:left!important;vertical-align:top;border-bottom:1px solid var(--line)}
-th{color:var(--mint);background:#112633}
-td:first-child{width:32%;font-weight:bold}
-td:not(:first-child){color:#c4d4de}
-tr:nth-child(even){background:#0c1924}
-#results td:first-child{width:23%}
-#results td:last-child{width:37%}
-.steps b{padding:14px 8px}
-.steps span{color:var(--mint)}
-.map{border:1px solid #338a81;padding:20px;border-radius:16px;background:linear-gradient(115deg,#12333a,#111f31);text-align:center}
-.map .steps{margin:12px 0}.map strong{color:var(--mint)}
-.map p{margin:4px auto}
-.timeline{border-left:2px solid #42847e;margin-left:12px;padding-left:28px}
-.timeline h3:before{content:"";display:inline-block;margin:0 19px 2px -36px;background:var(--mint);width:14px;height:14px;border-radius:50%}
-#limits h3,#next h3{color:#ffd28e}
-#limits .box{padding:22px}
-@media(max-width:760px){
-.duo,.contents{grid-template-columns:1fr}
-.steps{flex-direction:column}.steps b{width:100%}.steps span{transform:rotate(90deg);line-height:1}
-.map{padding:12px}.map .steps{flex-direction:row}
-.map .steps b{font-size:13px;padding:10px 3px}
-td,th{padding:10px 6px;font-size:14px}
-#results table,#results tbody,#results tr,#results td{display:block;width:100%!important}
-#results thead{display:none}
-#results td{border:0;padding:5px 10px}
-#results tr{padding:12px 0;border-top:1px solid var(--line)}
-#results td:nth-child(2):before{content:"全体を取得　"}
-#results td:nth-child(3):before{content:"旧版を利用　";color:var(--mint)}
-ul{padding-left:20px}
+/* 処理の共有と接続の判断 */
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:var(--gap) }
+.branch { padding:var(--gap); margin-bottom:24px }
+.branch h3 { font-size:20px }
+.branch figcaption p { margin-top:6px }
+.share { display:grid; grid-template-columns:1fr 36px 1.25fr 40px 1fr; grid-template-rows:auto auto; align-items:center; gap:12px 0; font-size:14px; margin:22px 0 12px }
+.share div { padding:9px 3px; text-align:center; background:var(--raised); border:1px solid #375065; border-radius:7px; color:var(--soft) }
+.share b { color:var(--ink); display:block; font-weight:600 }
+.share .input,.share .once,.share .trunk,.share .split { grid-row:1/3 }
+.share .once,.share .once b { background:#103333; border-color:#35786e; color:var(--mint) }
+.share i { display:block; height:1px; position:relative; background:#56798b }
+.share .split { position:relative; align-self:stretch; background:none; height:100% }
+.split::before,.split::after { content:""; position:absolute; inset:50% 50% auto 0; border-top:1px solid #56798b }
+.split::after { inset:23% 0 23% 50%; border:1px solid #56798b; border-right:0; border-radius:6px 0 0 6px }
+.branch .fine { margin:0 }
+.decision { margin:0 0 16px; padding-inline:var(--gap) }
+.decision summary { font-size:17px }
+.decision .body { padding-top:5px }
+.fork { display:grid; grid-template-columns:1fr 1fr; gap:14px; position:relative; padding-top:25px; margin-top:8px }
+.fork::before { content:""; position:absolute; top:10px; height:14px; inset-inline:25%; border:1px solid #426274; border-bottom:0; border-radius:4px 4px 0 0 }
+.fork::after { content:""; position:absolute; left:50%; top:0; height:10px; width:1px; background:#426274 }
+.fork > div { background:var(--raised); border-radius:8px; padding:14px }
+.fork strong { display:block; margin-bottom:5px }
+.combo { margin-top:14px }
+.combo th:first-child { width:23% }
+.combo th:nth-child(2) { width:32% }
+.combo tbody td:nth-child(2) { color:var(--sky) }
+.chain { display:grid; grid-template-columns:repeat(4,1fr); list-style:none; padding:0; margin:0 0 18px; gap:20px }
+.chain li { position:relative; padding:18px; border-left:2px solid var(--sky); background:var(--paper) }
+.chain li:last-child { border-color:var(--mint) }
+.chain li:not(:last-child)::after { content:""; position:absolute; right:-13px; top:calc(50% - 4px); width:7px; height:7px; border:solid #86baff; border-width:1px 1px 0 0; transform:rotate(45deg) }
+.chain strong { display:block; margin:6px 0 3px }
+.chain p { color:var(--soft); font-size:14px }
+.chain .kicker { color:var(--muted) }
+.chain li:last-child .kicker { color:var(--mint) }
+#trust .note { margin-bottom:24px }
+#trust > details:last-child,#apps > details:last-child,#next > details:last-child { border-bottom:1px solid var(--line) }
+.two th:first-child { width:27% }
+.summary-label { display:grid; grid-template-columns:minmax(235px,1.2fr) 3fr; gap:18px; align-items:baseline; flex:1 }
+.summary-label small { color:var(--muted); font-size:14px; font-weight:400 }
+#catalog { margin-top:44px }
+.tools { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin:14px 0 }
+#filters { flex-wrap:wrap }
+#filters button { border:1px solid #3d5267; border-radius:7px; color:var(--soft); font-size:14px; padding:7px 13px; font-weight:600 }
+#filters button[aria-pressed=true] { color:var(--mint); background:#103337; border-color:#39796f }
+#filters button:hover { border-color:var(--mint) }
+.search { border:1px solid #425566; border-radius:8px; padding:7px 12px; background:var(--paper); color:var(--muted) }
+.search input { border:none; background:none; width:13em; font-size:16px; color:var(--ink) }
+.search input::placeholder { color:var(--muted) }
+.search:focus-within { border-color:var(--mint) }
+#status { color:var(--soft); font-size:14px; margin-bottom:10px }
+.shelf { padding:0 var(--gap) }
+.shelf > details:first-child { border:0 }
+.shelf summary { font-size:17px }
+.shelf summary span { margin-right:auto }
+.shelf summary small { font:14px var(--mono); color:var(--muted) }
+.entry { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) auto; align-items:start; gap:12px 22px; padding:14px 0; border-top:1px solid var(--line); font-size:15px; color:var(--soft) }
+.entry small { text-align:right; font-size:13px; color:var(--mint); min-width:9em }
+.entry .future { color:var(--gold) }
+#apps .panel { padding:0 var(--gap); margin-bottom:32px }
+#apps .panel details:first-child { border:0 }
+#limits { margin-bottom:16px }
+.platform th:first-child { width:16% }
+.platform th:nth-child(2) { width:41% }
+.sup { font-weight:500; font-size:13px; color:var(--sky) }
+#next .strip { padding:16px 0; font-size:16px; margin:0; border-bottom:1px solid var(--line) }
+#next .strip b { text-align:left; flex:1 }
+#next .strip i { max-width:48px }
+#next .strip small { color:var(--muted); font-size:14px; display:block; font-weight:400 }
+#next .strip:first-child { padding-top:0 }
+#next .strip:last-child { border-bottom:none; padding-bottom:0 }
+.paths { padding:var(--pad); margin-bottom:28px }
+.history { list-style:none; border-left:1px solid #426274; padding:0 0 0 22px; margin:8px 0 0 8px }
+.history li { position:relative; padding:0 0 17px 6px }
+.history li:last-child { padding-bottom:0 }
+.history li::before { content:""; position:absolute; left:-27px; top:8px; width:9px; height:9px; border-radius:50%; background:var(--mint); box-shadow:0 0 0 5px var(--bg) }
+.history b { color:var(--ink); display:block }
+footer .wrap { min-height:116px; flex-wrap:wrap; color:var(--muted); font-size:14px; padding-block:22px }
+footer .flex { gap:10px }
+footer a:last-child { margin-left:auto }
+@media (max-width:1020px) {
+ .wrap { width:93% }
+ .actions { gap:14px }
+ .links { gap:18px }
+ header .wrap { gap:12px }
+ .chain li { padding:12px }
+ .topic { gap:7px; font-size:15px }
+ .case-grid { gap:22px; padding:24px }
+ .case-grid > figure { padding-left:22px }
+ .share { grid-template-columns:1fr 18px 1.25fr 25px 1fr; font-size:13px }
+ .packet-route { column-gap:8px }
+ .numeric td { font-size:14px }
+ th,td { padding:11px 10px }
 }
-button[aria-pressed=true]{background:var(--mint);color:#05241f}</style>
-<header><a href="#top">PactWire</a><nav><a href="#catalog">実装一覧</a><a href="#results">実測</a><a href="#limits">制約</a><a href="#next">展望</a></nav></header>
-<main id="top">
-<section>
-<span class="tag">TECHNICAL GUIDE　 /　 DIRECT P2P</span>
+@media (max-width:840px) {
+ :root { scroll-padding-top:72px }
+ header .wrap { min-height:58px }
+ .wrap { width:90% }
+ .links { flex:1; justify-content:space-between }
+ .repo span,.repo .out { display:none }
+ .hero .wrap { grid-template-columns:1fr; max-width:670px; gap:22px; padding-block:34px }
+ h1 { font-size:clamp(42px,9.2vw,70px); margin:14px 0 16px }
+ h1 span { display:inline }
+ .lead { max-width:100% }
+ .actions { margin-top:17px }
+ .network { width:min(100%,520px); margin-inline:auto }
+ .pair,.case-grid { grid-template-columns:1fr }
+ .case-grid > figure { padding:22px 0 0; border:0; border-top:1px solid var(--line) }
+ #jobs .case-grid > figure { padding-top:0; border:0 }
+ #jobs .case-grid { gap:10px; padding-block:14px }
+ #jobs h3 { margin:4px 0 6px }
+ .gantt { row-gap:5px }
+ .retrieval .strip { margin-top:10px }
+ .retrieval .bars > div { margin-top:10px; row-gap:4px }
+ .case-grid { padding:var(--pad); gap:20px }
+ .case h3 { font-size:22px }
+ .bars { margin-top:10px }
+ .share { grid-template-columns:1fr 38px 1.25fr 46px 1fr; font-size:15px }
+ .chain { grid-template-columns:repeat(2,1fr); gap:12px }
+ .chain li:not(:last-child)::after { display:none }
+ .entry { grid-template-columns:1fr auto; gap:6px 10px }
+ .entry > span { grid-row:2; grid-column:1/-1 }
+ .entry small { grid-column:2; grid-row:1; min-width:auto }
+ .topic { flex-direction:column; padding:14px 4px }
+ .numeric th:first-child { width:26% }
+ .tools .search { flex:1; min-width:200px }
+ .search input { width:100%; min-width:0 }
+ .summary-label { grid-template-columns:1fr; gap:1px }
+ #next .strip b { font-size:14px }
+ #next .strip i { max-width:24px }
+}
+@media (max-width:720px) {
+ .links { display:flex; flex-wrap:wrap; gap:4px 14px; padding:8px 0; font-size:14px }
+ header .wrap { flex-wrap:wrap; gap:0 }
+ .repo { margin-left:auto }
+ .logo { min-height:58px }
+ .logo img { width:118px }
+ .enhanced #menu { display:flex; align-items:center; gap:6px; margin-left:20px; font-size:14px; min-height:44px }
+ .links { order:4; width:100%; flex-basis:100% }
+ .enhanced .links { display:none }
+ .enhanced header.open .links { display:grid; grid-template-columns:1fr 1fr; padding:8px 0 16px; border-top:1px solid var(--line) }
+ .links a { padding:8px 0; font-size:14px }
+ html:not(.enhanced) header { position:static }
+ .section-hd { gap:10px; margin-bottom:19px }
+ .number { padding-right:10px; font-size:14px }
+ h2 { font-size:24px }
+ .bulk { font-size:13px }
+ .intro { font-size:15px; margin-top:0 }
+ .numeric { font-size:14px }
+ .numeric td { padding:12px 5px; font-size:14px }
+ .numeric th { padding:10px 6px; font-size:13px }
+ .numeric thead th { font-size:12px }
+ #update .numeric thead th:first-child { width:auto }
+ #update .numeric thead th:nth-child(2) { width:54px }
+ #update .numeric thead th:last-child { width:96px }
+ .wide,.wide tbody,.wide thead,.wide tr,.wide td,.wide th { display:block; width:auto!important }
+ .wide thead { position:absolute; width:1px!important; height:1px; clip-path:inset(50%); overflow:hidden }
+ .wide tr { padding:14px 0; border-bottom:1px solid var(--line) }
+ .wide tr:last-child { border:0; padding-bottom:3px }
+ .wide tbody th,.wide td { border:0; padding:0 }
+ .wide tbody th { padding-bottom:6px; font-size:16px }
+ .wide td + td { margin-top:6px }
+ .wide td[data-col]::before { display:block; content:attr(data-col); font-size:12px; color:var(--muted); font-weight:600 }
+ .numeric.wide tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; padding-top:9px }
+ .numeric.wide th { grid-column:1/-1 }
+ .numeric.wide td[data-col] { margin:0; text-align:left; font-size:16px; padding:2px 4px }
+ .numeric.wide tr.best { background:#163138 }
+ .numeric.wide td[data-col]::before { font:12px/1.6 sans-serif; white-space:normal }
+ .combo td:nth-child(2) { font-size:14px }
+ .body,.case p,.pair p,table,.entry { font-size:14px }
+ .two th:first-child { width:32% }
+ .two th,.two td { padding:11px 6px }
+ #next .strip { flex-direction:column; align-items:stretch; gap:10px }
+ #next .strip i { width:1px; min-width:0; height:16px; flex:none; margin-left:10px }
+ #next .strip i::after { top:auto; right:-3px; bottom:1px; transform:rotate(135deg) }
+ #next .strip b { display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:15px }
+ #next .strip small { text-align:right; font-size:13px }
+}
+@media (max-width:560px) {
+ .wrap { width:calc(100% - 36px) }
+ .hero .wrap { padding-block:28px 20px; gap:16px }
+ .eyebrow { font-size:11px }
+ .hero { background:radial-gradient(ellipse at 50% 75%,#0c2e3c88,transparent 58%) }
+ .lead { font-size:15px; line-height:1.75 }
+ h1 { font-size:clamp(34px,10.6vw,56px) }
+ .actions { gap:19px }
+ .action { font-size:14px; gap:7px }
+ .action:first-child { padding:10px 14px }
+ .network text { font-size:23px }
+ .network .minor { font-size:21px }
+ .network .direct { font-size:26px }
+ .network figcaption { font-size:12px }
+ .section-hd { position:relative }
+ h2 { font-size:21px }
+ .bulk { font-size:12px; gap:4px!important }
+ .bulk .ico { display:none }
+ .topic { gap:6px; font-size:13px; line-height:1.4; padding:12px 1px }
+ .topic .ico { width:21px; height:21px }
+ .case h3 { font-size:19px; margin-top:5px }
+ .kicker { font-size:11px; letter-spacing:.025em }
+ .difference { font-size:24px }
+ .case-grid .foot,.note { font-size:13px }
+ .measure-head { font-size:14px }
+ .bars dd { font-size:16px }
+ .strip,.line-key { font-size:12px }
+ .gantt,.packet-route { font-size:12px }
+ .share { grid-template-columns:1fr 18px 1.15fr 24px 1fr; font-size:13px }
+ .share div { padding:9px 1px }
+ .branch h3 { font-size:18px }
+ .fork { grid-template-columns:1fr; padding:0 }
+ .fork::after,.fork::before { display:none }
+ summary,.shelf summary,.decision summary { font-size:15px }
+ .summary-label small { font-size:13px }
+ #filters button { font-size:13px; padding:7px 10px }
+ .entry small { font-size:12px; max-width:8em; text-align:right }
+ .entry { font-size:14px }
+ .chain li { padding:10px }
+ .chain p { font-size:13px }
+ .chain strong { font-size:15px }
+ footer .wrap { gap:18px }
+ footer .wrap > span { width:100% }
+}
+@media (max-width:460px) {
+ .two,.two tbody,.two tr,.two th,.two td { display:block }
+ .two th:first-child { width:auto; padding:12px 0 1px; border:0 }
+ .two td { padding:2px 0 12px }
+ .strip b { text-wrap:balance }
+ .body .strip { gap:5px }
+ .range { font-size:12px }
+}
+@media (max-width:370px) {
+ :root { --pad:14px }
+ .wrap { width:calc(100% - 26px) }
+ .actions { gap:13px }
+ .topic { font-size:12px }
+ .topic .suffix { display:none }
+ .network text { font-size:25px }
+ .network .minor { font-size:23px }
+ .network .direct { font-size:28px }
+ .number { display:none }
+ .line-key { gap:4px 6px }
+ .bars dd { font-size:15px }
+ .share { grid-template-columns:1fr 12px 1fr 15px 1fr; font-size:12px }
+ .case > details > summary { font-size:14px }
+ #filters button { padding:7px 8px }
+}
+@media print {
+ :root { color-scheme:light; --bg:white; --ink:black; --soft:#213344; --muted:#324559; --paper:#fafafa; --raised:#e8edf1; --mint:#006958; --gold:#914500; --sky:#184f98; --line:#b9c6d1 }
+ header,footer,#cases,.actions,.tools,.bulk,#status { display:none!important }
+ .hero .wrap { grid-template-columns:1fr 1fr }
+ .wrap { width:100% }
+ h1 { font-size:46px }
+ .case-grid,figure,tr { break-inside:avoid }
+ .network { background:#080f17; print-color-adjust:exact }
+ .network text { fill:white }
+ .bars > div::after,.tiles span,.frames,.packets,.gantt { print-color-adjust:exact }
+}
+</style>
+</head>
+<body id="top">
+<a href="#mix" class="skip">組み合わせと実測へ</a>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+ <symbol id="warn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+ <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+ <symbol id="scope" viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4"/><circle cx="12" cy="12" r="5"/><path d="M12 12h.1"/></symbol>
+ <symbol id="task" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+ <symbol id="send" viewBox="0 0 24 24"><path d="m3 10 18-7-7 18-3-8-8-3Zm8 3L21 3"/></symbol>
+ <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/></symbol>
+</defs>
+</svg>
+<header>
+<div class="wrap">
+<a href="#top" class="logo" aria-label="PactWire トップ">
+<img alt="PactWire" width="600" height="182" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/wAARCAC2AlgDASIAAhEBAxEB/8QAHAABAAICAwEAAAAAAAAAAAAAAAYHAQUCBAgD/8QASxAAAQMDAQQGBQcJBgYCAwAAAQACAwQFEQYHEiExE0FRYXGRFCKBobEyNlJydMHRFSNCYnOCk7LCFhcmZIOSJTNDU1XhNPA1RdL/xAAaAQEBAAMBAQAAAAAAAAAAAAAAAQIDBQQG/8QAKhEBAAICAQMDAwQDAQAAAAAAAAECAxEEEiExBRNRMkFxFCIzYUKhseH/2gAMAwEAAhEDEQA/ALcREQEREBERARF1ay5UdAM1dVDB+0eAiTMR5dpFrINR2ipfuQ3Gmc7s6QD4rZAgjIOQUItE+JZRERRERAREQYWURAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQFhZRAREQEREBERAREQEREBERAREQEREBERAREQEREBEWs1DcTarHV1bTh8bPU+seA95RLTFY3KLaw1pJRzPt9qeBK3hLOP0T9Fvf3qvpJ5JpC+Z7pHu4lzjkn2rg6QvJLiSScknrK4Er0xEQ4OXLbLbdnLIC3dg1TX2Sdu7I6alz68Dzwx+r2FaHKF3YkxtjW1qTusr7t9fT3Ohiq6V+9FIMjtHaD3rsqtNmVzkZWVVukcTHIzpmDscMA+YI8lZa89o1Oncw5PcpFhERRtF0rldaW1QdLVSbufktHFzj3BdiqqI6SmlnlOGRtLnHuCqq53Oa6Vj6mYnJ4Nb1Nb1ALOlep4eby/09dR5lIarXNTISKWnjib1GT1iuvDra5RvzKyCRvZukfeozvIXLd0VcKeZyJnfUsuz6npLq4ROzBUHkx54O8Ct4qXDnZBa4gg5BHUrM0td3XS3YmdmogO68/SHUVqvTXeHX4XNnLPt5PLeIiLW6giIgIiIMLKIgIiICwsogIiICwsogIiICIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgwsoiAiIgIiICIiAiIgIiICIiAiIgIiICIiAozr+N0mlKjHJr2Od4byky6lzoWXO3VFHLwZOwsJ7M8irHaWGSvVWYUMSByXHK+1dQzW2slpKlpbNE7dcO3vHcV1iV6NuF06nTkSsZWFxzxRdJXs8L36siDRwbDIXeGMfEhXAoLs3sb6Skluk7C19UA2IEcQwdftPwU6Wi87l1+NXpxwIiLF6Gg1nMYtPSgcnva0+Gf8A0q1L1aepaE3CxVMLBmQN32jtI4qqCcLdjns4HqdZ92J/pyLlguXDeWC5bHN6XPeKlGg5XtvUsefVfCSR4EKJ7ymezyje+aqrnD1GjomHtPM/d5rC/h6+HSZz10nyIi0PphERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERBhZREBERARFhBlERAREQEREBERAREQEREBERARcJJGRML5HtY0c3OOAFoqzW1koyW+ldM4dULS738lYiZ8MLXrT6p0zqXSlJqGEPcehq2DDJgOrsI6wqzr9E32hkcDRuqIxykpzvA+zn7lN37SaDJEdHUuHeWj718v7y6QHBt8/+9qzjqh48luPedzPdAqfTN6qZdyO11Xi5m6PMqY6f2bFk7Kq9ua4NORTMOQT+sfuC7jtpdGOPoE5/fasDafSH/wDX1H+9qs9Usafp6zvq2nLWhrQ1oAAGAB1LKgzdptGTxt9QB9dq71LtEss7g2Z01MT1yMyPMZWHTL1xyMU9oslaL4UtZT10ImpZo5ozycx2QvusW4wq/wBWaSmjmfXWyMyRuO9JC0cWnrIHWO5WAscBzVidNObDXNXpso3B6xgjmCsEgc1Z93qtMvkPpzYJpRz6Nu87zC1MFXpGKQObb3ZHW+MuHvK2xafhxL8albanJCNWSwVl8nAhYY6cH153D1QO7tKte30EFtooqWmbuxxjA7T2k9619LqWzyBscdSyLHANe0sH4Lbse2Rocxwc08iDkFa7TM+XU4mLFSN0ncuSIixe0REQEREBERAREQEREBYWUQEREBERAREQEREBERAREQEREBERAREQEREBERBhZREBERAREQEREBERAREQEREBERAREQEREBERAUe1HqylsTehaBPWOGREDwb3uPV4LnqvUDbDbd5hBqpstiaertce4KoJppJ5nyyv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">
+</a>
+<nav id="nav" class="links" aria-label="目次">
+<a href="#mix">組み合わせと実測</a><a href="#sharing">処理の共有</a><a href="#trust">接続と認可</a><a href="#catalog">技術一覧</a><a href="#apps">用途と環境</a><a href="#next">応用例</a>
+</nav>
+<a class="repo flex" aria-label="GitHub 公開ガイド" href="https://github.com/skysht3/pactwire-guide/">
+<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.3-1.4-1.6-1.4-1.6-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.3-3.3-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C19.6 3 20.6 3.3 20.6 3.3c.7 1.7.2 2.9.1 3.2a4.8 4.8 0 0 1 1.3 3.3c0 4.5-2.8 5.6-5.5 5.9.9.8.9 1.6.9 2.3v3.3c0 .3.2.7.8.6A11.6 11.6 0 0 0 12 .7Z"/></svg>
+<span>GitHub</span><svg class="ico out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+<button id="menu" type="button" aria-controls="nav" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#list"/></svg>目次</button>
+</div>
+</header>
+<main>
+<div id="architecture" class="hero">
+<div class="wrap">
+<div>
+<p class="eyebrow">TECHNICAL GUIDE</p>
 <h1>Explore <span>PactWire</span></h1>
-<p class="lead">異なる通信方式を、共通の信頼モデルで組み合わせる。</p>
-<p>PactWire は、互いに承認した端末やプログラムをつなぐ汎用 P2P 通信基盤です。直接通信を基本に、相手を探す方法と、本文を運ぶ経路を用途に合わせて選べます。専用の中央サーバーや VPN は必須ではありません。</p>
-<p>たとえば機器の異常を遠隔で調べるなら、まず数値を読み、異常が起きたときだけ計器の画像を取り寄せます。詳しく調べるときは通話を始め、記録ファイルは手元にない部分だけを受け取れます。画像を見る許可と機器を操作する許可は別々です。</p>
-<p class="small">目的に応じた構成例です。個々の機能の使い方は「通信能力と実装範囲」、実際に組み合わせた例は「通信能力の組み合わせ」で確認できます。</p>
-<div class="contents"><a href="#architecture"><em>01</em>通信基盤の全体像</a><a href="#catalog"><em>02</em>通信能力と実装範囲</a><a href="#trust"><em>03</em>認証・認可・接続協調</a><a href="#apps"><em>04</em>応用と実証範囲</a><a href="#position"><em>05</em>設計上の特徴と位置づけ</a><a href="#mix"><em>06</em>通信能力の組み合わせ</a><a href="#results"><em>07</em>性能と検証結果</a><a href="#limits"><em>08</em>対応環境と制約</a><a href="#history"><em>09</em>開発の変遷</a><a href="#next"><em>10</em>利用場面と応用の展望</a>
+<p class="lead">互いに承認した端末やプログラムをつなぐ汎用 P2P 通信基盤です。直接通信を基本に、通話、遠隔操作、データ転送を用途ごとに許可して組み合わせられます。</p>
+<div class="actions">
+<a class="action" href="#mix">組み合わせを見る <svg class="ico" aria-hidden="true"><use href="#down"/></svg></a>
+<a class="action" href="#catalog">対応技術一覧 <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
 </div>
-</section>
-<section id="architecture"><span class="tag">PACTWIRE　 /　 01 / 10</span>
-<h2>通信基盤の全体像</h2>
+</div>
+<figure class="network">
+<svg viewBox="0 0 640 416" role="img" aria-labelledby="net-title net-desc">
+<title id="net-title">接続支援と本文の経路</title>
+<desc id="net-desc">端末 A と端末 B は Matrix や既存の接続で接続候補を交換できます。本文は QUIC や TLS/TCP で直接通信。両端が明示的に許可した場合は Relay 経由も選べます。</desc>
+<defs>
+ <pattern id="mesh" width="64" height="36" patternUnits="userSpaceOnUse"><path d="M0 0 64 36M64 0 0 36" fill="none" stroke="#34617a" stroke-width=".8"/><circle r="1.6" cx="32" cy="18" fill="#578399"/></pattern>
+ <radialGradient id="falloff"><stop stop-color="white" stop-opacity=".12"/><stop offset=".72" stop-color="white" stop-opacity=".55"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+ <mask id="fade"><ellipse cx="320" cy="204" rx="382" ry="216" fill="url(#falloff)"/></mask>
+ <linearGradient id="topface" x2="0.8" y2="1"><stop stop-color="#195560"/><stop offset="1" stop-color="#0a2839"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#0d2f40"/><stop offset=".5" stop-color="#116064"/><stop offset="1" stop-color="#0b232e"/></linearGradient>
+ <filter id="aura" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="5"/></filter>
+ <g id="layer" stroke-linejoin="round">
+  <path d="M-68 0v13l68 38 68-38V0" fill="url(#edge)" stroke="#399a9c" stroke-width="1.3"/>
+  <path d="M0 38v13M-62 7l17 9.5m5 3 4 2" stroke="#86ffed" stroke-width="2"/>
+  <path d="m27 29 30-17m-30 21 30-17" stroke="#091c26" stroke-width="2"/>
+  <path d="M-68 0 0-38 68 0 0 38Z" fill="url(#topface)" stroke="#5dddce" stroke-width="1.5"/>
+ </g>
+ <g id="endpoint">
+  <path d="m0-11 91 51L0 91l-91-51Z" fill="#0b212a" stroke="#2d6877" stroke-dasharray="4 4"/>
+  <path d="m0-8 79 44L0 80l-79-44Z" fill="#15404d" stroke="#318788"/>
+  <use href="#layer" y="22"/>
+  <use href="#layer" y="1"/>
+  <use href="#layer" y="-20"/>
+  <path d="m0-51 54 31L0 11l-54-31Z" stroke="#328889" fill="none"/>
+  <g transform="translate(0 -20) scale(1 .62) rotate(-45)" stroke="#8fffe8" stroke-width="3.1" fill="none" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M0-23c7 5 13 7 20 8v12C20 7 12 15 0 22-11 16-20 8-20-3v-12c6-1 13-3 20-8Z" fill="#0a333c"/>
+   <path d="m-9 0 6 6L10-7"/>
+  </g>
+ </g>
+ <g id="junction" stroke="currentColor" stroke-linejoin="round">
+  <path d="M-40 3 0-19 40 3v9L0 34l-40-22Z" stroke-opacity=".6" fill="#0b1a29"/>
+  <path d="m-40 3 40 22L40 3M0 25v9" fill="none" stroke-opacity=".7"/>
+  <path d="M-32-6 0-24 32-6V3L0 21-32 3Z" fill="#132b42" stroke-width="1.5"/>
+  <path d="M-32-6 0 12 32-6 0-24Z" fill="currentColor" fill-opacity=".23"/>
+  <path d="M0 12v9" stroke-opacity=".6"/>
+ </g>
+</defs>
+<rect width="640" height="416" fill="url(#mesh)" mask="url(#fade)"/>
+<g fill="none" stroke-linecap="round" stroke-width="2.2">
+ <path d="M104 163v-37l74-42h101m82 0h101l74 42v37" stroke="#86baff" stroke-dasharray="5 7"/>
+ <path d="m172 238 80 78h135l81-78" stroke="#ffc687" stroke-dasharray="2 7"/>
+ <path d="M178 204h284" stroke="#47ffdb" stroke-width="6" opacity=".45" filter="url(#aura)"/>
+ <path d="M178 204h284m-12-7 12 7-12 7m-260 0-12-7 12-7" stroke="#63efd0" stroke-width="3.5"/>
+</g>
+<g fill="#86baff"><circle cx="104" cy="126" r="4"/><circle cx="536" cy="126" r="4"/><circle cx="178" cy="84" r="4"/><circle cx="462" cy="84" r="4"/></g>
+<g transform="translate(320 84)" color="#86baff">
+ <use href="#junction"/><path d="m-12-4 12-7 12 7-12 6Z" stroke="#a2caff" fill="none" stroke-width="2"/>
+ <g fill="#c0dcff"><circle cx="-12" cy="-4" r="3.5"/><circle cy="-11" r="3.5"/><circle cx="12" cy="-4" r="3.5"/><circle cy="2" r="3.5"/></g>
+</g>
+<g transform="translate(320 316)" color="#ffc687">
+ <use href="#junction"/><path d="m-13-5 11-7m-6 13 15-10M1 3l12-8" stroke="#ffd299" stroke-width="3.5" stroke-linecap="round"/>
+</g>
+<g fill="#ffc687"><circle cx="252" cy="316" r="4"/><circle cx="387" cy="316" r="4"/></g>
+<use href="#endpoint" x="104" y="200"/><use href="#endpoint" x="536" y="200"/>
+<g fill="#baffef"><rect x="235" y="199" width="16" height="10" rx="2"/><rect x="386" y="199" width="16" height="10" rx="2"/></g>
+<text x="320" y="20" style="fill:#a8d0ff">接続候補を交換</text>
+<text x="320" y="46" class="minor">Matrix / 既存の接続</text>
+<text x="320" y="159" class="direct">Direct P2P</text>
+<text x="320" y="187">本文を直接送受信</text>
+<text x="320" y="237" class="minor">QUIC / TLS over TCP</text>
+<text x="104" y="319">端末 A</text><text x="536" y="319">端末 B</text>
+<text x="320" y="376" style="fill:#ffd19e">本文を中継</text>
+<text x="320" y="402" class="minor">Relay / 双方の許可が必要</text>
+</svg>
+<figcaption>相手を探す方法と、本文を運ぶ経路は別々に選べます。</figcaption>
+</figure>
+</div>
+</div>
 
-<p>アプリケーションが指定するのは、相手、必要な通信特性、許容する経路と暗号条件です。PactWire は条件を満たす手段を選び、各通信エンジンに接続やデータ転送を委ねます。</p>
-<figure class="map">
-<strong>アプリケーションの要求</strong>
-<p>遠隔操作　／　資産の配布　／　通話・配信　／　エージェント連携</p>
-↕
-<div class="steps"><b>要求・応答</b><b>連続転送</b><b>低遅延転送</b>
+<section id="mix" class="wrap" aria-labelledby="results">
+<div class="section-hd">
+<span class="number">01</span>
+<h2 id="results">組み合わせと実測</h2>
+<button type="button" class="bulk" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#list"/></svg><span>4例を一覧表示</span></button>
 </div>
-<div class="steps"><b>リアルタイム通話</b><b>公開・購読</b><b>部分検証</b>
+<div class="panel" id="examples">
+<div id="cases" role="group" aria-label="用途を選ぶ">
+<button class="topic" aria-controls="update" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#grid"/></svg><span>ファイル<span class="suffix">更新</span></span></button>
+<button class="topic" aria-controls="observe" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#scope"/></svg>画面の観測</button>
+<button class="topic" aria-controls="jobs" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#task"/></svg>処理の依頼</button>
+<button class="topic" aria-controls="delivery" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#send"/></svg>通知の配送</button>
 </div>
-<strong>共通の信頼・通信契約</strong>
-<p>相互認証　＋　用途別認可　＋　経路・暗号条件　＋　終了管理</p>
-↕
-<div class="steps"><b>探索・接続協調</b><b>経路選択</b><b>本文通信</b><b>許可制の中継</b>
+
+<article id="update" class="case">
+<div class="case-grid">
+<div>
+<div class="kicker">Bao ＋ 検証済みの旧版</div>
+<h3 id="検証付きデータ転送bao">変わった区画だけを取り直す</h3>
+<p>1 MiB を 64 KiB ずつに分け、中央の 1 B を変更。手元の旧版は検証済みです。</p>
+<figure aria-label="全16区画のうち、旧版の15区画を再利用。新たに必要なのは1区画と目次">
+<div class="strip"><b>新版の目次</b><i></i><b>区画ごとに ID を照合</b><i></i><b>不足分を検証</b></div>
+<div class="tiles" aria-hidden="true">
+<span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+<span class="changed"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
 </div>
-<figcaption>責務の関係図。各列は独立に選べる役割を示し、固定の通信順序や全組み合わせの互換性を示しません。</figcaption></figure>
-<h3>役割と実現手段の対応</h3>
-<p>ここでは、相互承認した相手の記録を Contact、認証を経て通信できる状態になった接続を Session と呼びます。</p>
-<table><thead>
-<tr><th>判断・処理すること</th><th>実装例と境界</th>
-</tr></thead><tbody>
-<tr><td>相手を特定し、利用を認可</td><td>Identity と Contact で相手を認証。用途別に許可し、外部通信では DTLS 証明書や委任した短期鍵と結び付ける。</td>
-</tr>
-<tr><td>候補を取得・交換</td><td>手動指定、mDNS、Pkarr などで候補を得る。協調には既存 Session や外部通信手段の Matrix も利用可能。</td>
-</tr>
-<tr><td>到達性を改善</td><td>QAD で外部アドレスを観測。必要に応じて PCP、NAT-PMP、UPnP IGD でポートを割り当てる。</td>
-</tr>
-<tr><td>経路を選択</td><td>許可条件と優先順位から Direct QUIC や TLS/TCP の候補を評価。指名前に別候補へ移れる。</td>
-</tr>
-<tr><td>本文を運ぶ・多重化</td><td>iroh / QUIC、TLS/TCP 上の Yamux・QMux など。ブラウザとの通信には WebTransport、通話には WebRTC を利用できる。</td>
-</tr>
-<tr><td>中継を許可</td><td>双方が本文中継を許したときに iroh Relay を使える。利用する Relay には Protocol v3 が必要。許可したプロキシを通じて相手に接続する方法もある。</td>
-</tr></tbody>
+<figcaption class="line-key"><span class="hatch">旧版の 15 区画を再利用</span><span class="mint">目次＋1 区画を取得</span></figcaption>
+</figure>
+</div>
+<figure>
+<figcaption class="measure-head">証明込みの応答量 <span class="difference">−93.7%</span></figcaption>
+<dl class="bars">
+<div style="--value:100%"><dt>全体を取得</dt><dd>1,052,928 B</dd></div>
+<div class="selected" style="--value:6.31%"><dt>目次＋1 区画を取得</dt><dd>66,440 B</dd></div>
+</dl>
+<div class="note"><svg class="ico" aria-hidden="true"><use href="#warn"/></svg>全面変更では要求が 4 回から 17 回に増えます。要求も含めると全体取得の方が 264 B 少なく済みます。</div>
+</figure>
+</div>
+<details>
+<summary>変更の種類と取得量を比べる</summary>
+<div class="body">
+<table class="numeric">
+<thead><tr><th scope="col">1 MiB の更新</th><th scope="col">要求数</th><th scope="col">応答量 <small>B</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">全体を取得</th><td>4</td><td>1,052,928</td></tr>
+<tr><th scope="row">先頭に 1 B 挿入、末尾を削除</th><td>2</td><td>33,536</td></tr>
+<tr class="best"><th scope="row">中央 1 B を変更</th><td>2</td><td>66,440</td></tr>
+<tr><th scope="row">保持中の旧世代に戻る</th><td>1</td><td>712</td></tr>
+<tr><th scope="row">全面変更・全区画と目次</th><td>17</td><td>1,052,360</td></tr>
+<tr><th scope="row">全面変更・両端からの復元に失敗</th><td>6</td><td>1,053,696</td></tr>
+</tbody></table>
+<p>位置の対応が分かる場合は両端を各 16 KiB 取得し、旧版と組み合わせて新版の全体を照合します。不一致なら不足分を取り直します。旧世代の全区画が残っていれば目次だけで済みます。</p>
+<p>Direct QUIC と TLS/TCP＋Yamux で各 1 回、単一経路・取得枠 1。実際の要求範囲から算出した Bao 応答量は両方式で共通です。隣接データと証明を含み、暗号化、ACK、再送、要求を除きます。全面変更で要求を各 64 B 加えると、全体取得は 1,053,184 B、区画方式は 1,053,448 B です。</p>
+</div>
+</details>
+<details>
+<summary>信頼する ID と、必要な範囲で取得を止める条件</summary>
+<div class="body">
+<div class="strip"><b>MoQ で更新通知</b><i></i><b>版と目次 ID を照会</b><i></i><b>Bao で選択取得</b></div>
+<p>通知を逃しても、承認済みの相手に現在の版を問い合わせられます。途中の変化も必要なら別に履歴を残します。</p>
+<table class="two"><tbody>
+<tr><th scope="row">検証の基準</th><td>信頼できる内容 ID（BLAKE3 のルートと期待バイト長）に対して範囲証明を照合。目次と各区画の ID を検証しても、別に指定された全体 ID の照合には全体の検証が必要。</td></tr>
+<tr><th scope="row">部分利用・再開</th><td>任意の連続範囲を取得し、照合済みの部分から利用。切断後は保存済みの範囲と証明を再検証して不足分を補完。同じ ID のローカル証明とデータからオフラインで復元することも可能。</td></tr>
+<tr><th scope="row">複数の提供元</th><td>個別に承認した相手から範囲を分けて並行取得し、不足分を補完。分割位置を Bao の証明のまとまりに合わせると重複を減らせる。取得量の見積もりと経路の混雑・所要時間は別。</td></tr>
+</tbody></table>
+<h4>先頭の 3 範囲で判断できる場合</h4>
+<figure>
+<div class="range">
+<b>提供元 A</b><b>提供元 B</b>
+<span>① 検証済</span><span>② 検証済</span><span>③ 検証済</span><span class="free">④ 未取得</span>
+</div>
+<figcaption>どちらの提供元から届いた範囲も、同じ内容 ID で検証します。ここで止めれば ④ の要求は不要です。後で全量が必要になると、小分けにした分だけ要求や証明が増える場合があります。</figcaption>
+</figure>
+<div class="strip"><b>必要範囲の検証完了</b><i></i><b>経路の利用状況を確認</b><i></i><b>空いた経路だけ除外</b></div>
+<p>ほかの処理が使っている経路は残します。候補から外しても共有接続自体は閉じません。</p>
+</div></details>
+</article>
+
+<article id="observe" class="case">
+<div class="case-grid">
+<div>
+<div class="kicker">選択的観測 ＋ MoQ</div>
+<h3>異常時だけ計器を画像化</h3>
+<p>別の信号で異常の始まりを検知。画面の取得権限を確認し、非公開部分をマスクしてから計器の領域を切り出します。</p>
+<figure>
+<div class="frames" role="img" aria-label="8標本のうち4番目と7番目を選択">
+<span>1</span><span>2</span><span>3</span><span class="hit">4</span><span>5</span><span>6</span><span class="hit">7</span><span>8</span>
+</div>
+<figcaption class="line-key"><span class="skipped">6 枚の符号化を省略</span><span class="mint">2 枚の領域を符号化</span></figcaption>
+</figure>
+<div class="strip"><b>画面 <br>640 × 360</b><i></i><b>計器 <br>160 × 96</b><i></i><b>MoQ で配信<br>2 者で復号</b></div>
+</div>
+<figure>
+<figcaption class="measure-head">領域と頻度を絞った本文量 <span class="difference">−96.5%</span></figcaption>
+<dl class="bars">
+<div style="--value:100%"><dt>全画面 × 毎回（8 枚）</dt><dd>348,036 B</dd></div>
+<div class="selected" style="--value:3.53%"><dt>計器 × 異常時（2 枚）</dt><dd>12,272 B</dd></div>
+</dl>
+<div class="note"><svg class="ico" aria-hidden="true"><use href="#warn"/></svg>画像を見て異常を判定する場合は検知前の画像も必要です。経過や周囲を記録する場合も省けません。</div>
+</figure>
+</div>
+<details>
+<summary>画面の広さと生成頻度を変えた 4 条件</summary>
+<div class="body">
+<table class="numeric wide">
+<thead><tr><th scope="col">生成する画像</th><th scope="col">符号化<small>回</small></th><th scope="col">2 者の本文<small>B</small></th><th scope="col">CPU 時間<small>ms</small></th><th scope="col">初回確認<small>ms</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">全画面・毎回</th><td data-col="符号化 回">8</td><td data-col="2 者の本文 B">348,036</td><td data-col="CPU 時間 ms">48.263</td><td data-col="初回確認 ms">4.156</td></tr>
+<tr><th scope="row">全画面・事象ごと</th><td data-col="符号化 回">2</td><td data-col="2 者の本文 B">88,052</td><td data-col="CPU 時間 ms">14.853</td><td data-col="初回確認 ms">5.707</td></tr>
+<tr><th scope="row">計器・毎回</th><td data-col="符号化 回">8</td><td data-col="2 者の本文 B">45,034</td><td data-col="CPU 時間 ms">30.117</td><td data-col="初回確認 ms">1.933</td></tr>
+<tr class="best"><th scope="row">計器・事象ごと</th><td data-col="符号化 回">2</td><td data-col="2 者の本文 B">12,272</td><td data-col="CPU 時間 ms">9.816</td><td data-col="初回確認 ms">3.767</td></tr>
+</tbody></table>
+<p>CPU 時間が最短だったのは事象ごとの領域画像です。最初の必要画像を両者が確認するまでの経過時間は、計器を毎回送る方が短くなりました。</p>
+<p>採取済みの合成画面 8 標本、JPEG 品質 80。QUIC と TLS/TCP＋QMux の 2 受信者へ MoQ で配信し、2 事象 × 2 者の 4 画像を復号・照合。時間は各 12 回の中央値です。CPU は生成・通信・受信確認に使った全スレッドの合計、初回確認は該当標本の処理開始から計時。接続・購読・撮影・実機表示は除きます。</p>
+</div></details>
+</article>
+
+<article id="jobs" class="case">
+<div class="case-grid lifetime">
+<div>
+<div class="kicker">実行中 ／ 接続の模式図</div>
+<h3>結果を待つ間は切断できる</h3>
+<p>依頼先が稼働し、許可と期限が有効なら、受理後に切断しても処理は続きます。</p>
+</div>
+<figure aria-label="接続を保つ場合と実行中だけ切断する場合の模式図。どちらも依頼先での処理は継続します。">
+<div class="gantt" aria-hidden="true">
+<span></span><span>受理</span><span>実行中</span><span>照会</span><span>取得</span>
+<b>接続を維持</b><i></i>
+<b>後で再接続</b><i class="on"></i><i class="gap">切断</i><i class="on resume"></i>
+<b>依頼先の処理</b><i class="task"></i>
+</div>
+</figure>
+</div>
+<div class="case-grid retrieval">
+<div>
+<div class="kicker">完了後 ／ 検証付き取得の実測</div>
+<h3>先頭は照会時に、残りは専用接続で</h3>
+<p>成果物 1 MiB・既設の Direct QUIC 接続</p>
+<div class="strip"><b>制御接続で 1 回<small>照会＋先頭（preview）</small></b><i></i><b>専用接続で 4 回<small>残りを要求</small></b></div>
+</div>
+<figure>
+<figcaption class="measure-head">取得完了までの中央値 <span class="difference">−23.02 ms</span></figcaption>
+<dl class="bars">
+<div style="--value:100%"><dt>制御接続のみ<small>照会・取得に計 23 回</small></dt><dd>29.47 ms</dd></div>
+<div class="selected" style="--value:21.89%"><dt>先頭確認＋専用接続<small>先頭は <strong class="mint">1.06 ms</strong> で利用可能</small></dt><dd>6.45 ms</dd></div>
+</dl>
+<div class="note"><svg class="ico" aria-hidden="true"><use href="#warn"/></svg>専用接続を新しく開く費用を含めると、制御接続だけの方が速い場合があります。</div>
+</figure>
+</div>
+<details>
+<summary>要求数、読み始め、全体完了を比べる</summary>
+<div class="body">
+<table class="numeric wide">
+<thead><tr><th scope="col">取得方法</th><th scope="col">制御の要求数<small>回</small></th><th scope="col">専用要求<small>回</small></th><th scope="col">利用開始<small>ms</small></th><th scope="col">全体完了<small>ms</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">制御接続だけで照会・取得</th><td data-col="制御の要求数 回">23</td><td data-col="専用要求 回">0</td><td data-col="利用開始 ms">29.47</td><td data-col="全体完了 ms">29.47</td></tr>
+<tr><th scope="row">照会後、専用接続で全量</th><td data-col="制御の要求数 回">1</td><td data-col="専用要求 回">4</td><td data-col="利用開始 ms">6.29</td><td data-col="全体完了 ms">6.29</td></tr>
+<tr class="best"><th scope="row">照会時に先頭も受信し、専用接続で残り</th><td data-col="制御の要求数 回">1</td><td data-col="専用要求 回">4</td><td data-col="利用開始 ms">1.06</td><td data-col="全体完了 ms">6.45</td></tr>
+</tbody></table>
+<p>早く読み始めるなら照会時に先頭を取得します。全体が必要なら、先頭を分けない方が証明込みの応答は計算上 384 B 少なく、完了もわずかに早い結果でした。</p>
+<p>制御の要求数は要求・応答の組（Exchange）を数えたもので、ネットワーク上の往復数とは異なります。Direct QUIC、手元の保持なし、各 4 回の中央値。状態照会から、検証済みのデータを利用できる時点と、要求分が揃い応答側の処理も終わる時点までを比較。実行・登録・専用接続の開設は計時外です。</p>
+<p><strong>128 KiB の場合</strong>　照会後の専用取得は 1.917 ms。各回に別測定の開設費を足した試算は 7.173 ms で、制御接続だけの 4.720 ms を上回ります。</p>
+</div></details>
+<details>
+<summary>実行、照会、読取、保持の権限と期限</summary>
+<div class="body"><div class="strip"><b>受理</b><i></i><b>処理の完了</b><i></i><b>結果の公開</b><i></i><b>検証して利用</b></div>
+<p>再接続して照会・取消・取得ができます。完了しても結果が保存されているとは限りません。状態だけなら照会で足ります。先頭の最大 16 KiB で判断できれば残りの取得を省けます。先頭の確認にも成果物全体を読む許可と保持期限の確認が必要です。部分取得を部分的な開示許可には使えません。</p>
+<p>続きは同じ内容 ID の検証済み部分を再利用し、制御接続または別途承認した専用接続で取得します。実行側の再起動をまたぐ処理の継続や外部操作の厳密な一回性は保証しません。</p>
+</div></details>
+</article>
+
+<article id="delivery" class="case">
+<div class="case-grid">
+<div>
+<div class="kicker">QUIC DATAGRAM ＋ 条件付き複製</div>
+<h3>重要な通知だけを複製</h3>
+<p>同じ相手に承認済みの接続が 2 本ある例です。出口が別で、追加経路の推定往復時間が 60 ms 以下なら重要通知を複製します。</p>
+<figure>
+<div class="packet-route" aria-hidden="true">
+<strong>主経路</strong><div class="packets"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><b>全件</b>
+<strong>追加経路</strong><div class="packets extra"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><b class="mint">¼</b>
+</div>
+<figcaption class="line-key"><span class="mint">重要通知を 2 経路へ</span><span class="blue">通常通知は主経路だけ</span></figcaption>
+</figure>
+<p class="foot">4 件に 1 件を重要とする例。受信側で重複を取り除きます。</p>
+</div>
+<figure>
+<figcaption class="measure-head">追加送信数 <span class="difference">−75%</span></figcaption>
+<dl class="bars">
+<div style="--value:100%"><dt>すべて複製</dt><dd>288 件</dd></div>
+<div class="selected" style="--value:25%"><dt>条件に合う重要通知だけ</dt><dd>72 件</dd></div>
+</dl>
+<p>模擬損失 8% で、30 ms 以内に届いた重要通知はどちらも <strong class="mint">72 件中 70 件</strong>。</p>
+<div class="note" style="margin-top:12px"><svg class="ico" aria-hidden="true"><use href="#warn"/></svg>通常分を含めると期限内の到着は 283 件から 267 件に減りました。</div>
+</figure>
+</div>
+<details>
+<summary>期限内の到着数と、出口を共有したときの競合</summary>
+<div class="body">
+<table class="numeric wide">
+<thead><tr><th scope="col">追加送信</th><th scope="col">重要通知<small>件 / 72 件</small></th><th scope="col">全通知<small>件 / 288 件</small></th><th scope="col">追加分<small>件</small></th><th scope="col">UDP 量<small>B / 巡</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">なし</th><td data-col="重要通知（72 件中）">63</td><td data-col="全通知（288 件中）">258</td><td data-col="追加分 件">0</td><td data-col="UDP 量 B / 巡">89,199</td></tr>
+<tr><th scope="row">全件</th><td data-col="重要通知（72 件中）">70</td><td data-col="全通知（288 件中）">283</td><td data-col="追加分 件">288</td><td data-col="UDP 量 B / 巡">159,169</td></tr>
+<tr class="best"><th scope="row">条件付き</th><td data-col="重要通知（72 件中）">70</td><td data-col="全通知（288 件中）">267</td><td data-col="追加分 件">72</td><td data-col="UDP 量 B / 巡">106,560</td></tr>
+</tbody></table>
+<p>Direct QUIC の別々の出口を各 500,000 B/s に制限し、送信方向に 8% の模擬損失。640 B の通知を 6 ms ごとに 96 件送り、予定から 30 ms 以内の到着と追加送信を 3 巡分集計しました。UDP 量は制御・競合・破棄分を含む双方向の 1 巡あたりの中央値です。</p>
+<table class="two"><tbody>
+<tr><th scope="row">先着と救済</th><td>全件複製で追加先だけが間に合ったのは 16 件。両方間に合い、追加先が先着したものは 43 件。</td></tr>
+<tr><th scope="row">連続損失</th><td>40 件ごとに 3 件の連続損失も加えると、期限内の重要通知は全件複製で 72 件、条件付きで 70 件。</td></tr>
+<tr><th scope="row">共通の出口</th><td>合計 180,000 B/s。単送から全件複製に変えると期限内到着は 288 → 30 件、競合ストリームの完了往復数は 85 → 22 回（3 巡合計）。</td></tr>
+</tbody></table>
+</div></details>
+<details>
+<summary>複数経路への分配、修復、再要求の使い分け</summary>
+<div class="body">
+<div class="strip"><b>原片 A B <span class="gold">欠損</span> D</b><i></i><b>XOR で復元</b><i></i><b>A B <span class="mint">C</span> D</b></div>
+<p>A・B・C・D の排他的論理和を加えておけば、C だけが欠けた場合は再送を待たずに復元できます。欠損がなくても修復片は送ります。</p>
+<table class="two"><tbody>
+<tr><th scope="row">完全な記録</th><td>FEC で修復できなければ不足箇所を再要求。検査片を追加すると再送量が減っても総量が増える場合があります。</td></tr>
+<tr><th scope="row">最新の画像</th><td>独立して読める新しい画像を、許可された配信で要求。途中の記録や、前のフレームが必要な映像、個々の操作には使えません。</td></tr>
+<tr><th scope="row">順序が必要な転送</th><td>Multipath QUIC は 1 接続内の経路に分配。遅い経路の分も揃うまで待つため、直接の単一路が速い場合があります。</td></tr>
+</tbody></table>
+<h4>2 MiB のストリームを照合し、応答するまで</h4>
+<dl class="bars">
+<div class="selected" style="--value:10.39%"><dt>直接の単一路</dt><dd>10.154 ms</dd></div>
+<div style="--value:100%"><dt>交互に分配</dt><dd>97.716 ms</dd></div>
+<div class="alt" style="--value:43.27%"><dt>経路の状態で分配</dt><dd>42.284 ms</dd></div>
+</dl>
+<p>各 5 回の中央値。分配する 2 条件では片道 30 ms 遅い副経路を追加しました。通知を別の接続にも送る試験とは条件が異なります。</p>
+</div></details>
+</article>
+</div>
+<p class="fine">Linux の同一ホスト内で直接接続した比較です。棒の長さは各図の中で比較してください。実回線での性能は経路や負荷によって変わります。</p>
+</section>
+
+<section class="wrap" id="sharing" aria-labelledby="sharing-title">
+<div class="section-hd"><span class="number">02</span><h2 id="sharing-title">どの処理を共有できるか</h2></div>
+<div class="pair">
+<figure class="branch panel">
+<figcaption><h3>通話と配信で音声を一度だけ符号化</h3><p>送信先ごとに音源を読み直す処理を省きます。</p></figcaption>
+<div class="share" role="img" aria-label="音源を20ミリ秒分ずつ一度読み出して PCMU に符号化し、RTC の通話と MoQ の配信に分岐">
+<div class="input"><b>音源</b>20 ms</div><i class="trunk"></i>
+<div class="once"><b>PCMU</b>符号化</div><i class="split"></i>
+<div><b>RTC</b>通話</div><div><b>MoQ</b>配信</div>
+</div>
+<p class="fine">同じ音源を使える相手に限り、通話と配信を別々に許可・停止。配信側は PCMU の扱いを事前に合意します。</p>
+</figure>
+<figure class="branch panel">
+<figcaption><h3>照合済みの観測値を履歴でも使う</h3><p>保存のための再取得と重複した内容照合を省きます。</p></figcaption>
+<div class="share" role="img" aria-label="受信した観測版を復元して照合し、現在値の表示と保存を許可した履歴で共有">
+<div class="input"><b>観測版</b>復元</div><i class="trunk"></i>
+<div class="once"><b>完全一致</b>照合済み</div><i class="split"></i>
+<div><b>現在値</b>表示</div><div><b>History</b>保存</div>
+</div>
+<p class="fine">発行者が示した値と一致し、履歴の内容 ID に合う版を共有。保存許可と記録期限を別に確認します。</p>
+</figure>
+</div>
+<details class="decision panel">
+<summary>新版の受信時に、どこまで旧版を使えるか</summary>
+<div class="body">
+<p>観測対象と開示範囲が同じで、受信側が照合済みの版を持っている場合の分岐です。</p>
+<div class="fork">
+<div><strong class="mint">発行者が内容の不変を確認</strong>本文と照合結果を引き継ぎ、版だけ更新。本文の再送・再コピー・ハッシュ再計算を省略できます。無応答や欠測からは判断できません。</div>
+<div><strong class="blue">変更あり</strong>基準が合えば差分から、合わなければ独立した値から復元します。旧版を共有中なら別の領域で組み立てて一括照合。単独所有なら照合後に変更部分だけを書き戻します。</div>
+</div>
+<h4>64 KiB の観測値に変化がなかった場合</h4>
+<dl class="bars">
+<div style="--value:100%"><dt>新版を単独で取得した応答</dt><dd>65,577 B</dd></div>
+<div class="selected" style="--value:0.188%"><dt>旧版の申告 40 B ＋ 応答 83 B</dt><dd>123 B</dd></div>
+</dl>
+<p>直接接続の QUIC と TLS/TCP＋QMux で各 1 回確認した、申告と応答の合計です。旧版を申告する分も含めて小さくなるのは、本文が 83 B 以上のときです。</p>
+<h4>何を確認できたか</h4>
+<table class="two"><tbody>
+<tr><th scope="row">JPEG で見る</th><td>選んだ領域の外観を確認。元の画素との完全一致は保証しない。</td></tr>
+<tr><th scope="row">観測版を復元</th><td>認証した発行者が示した値との完全一致を確認。欠けた中間の記録は埋まらない。</td></tr>
+<tr><th scope="row">外部の原本と照合</th><td>信頼できる内容 ID と Bao の証明で範囲を検証。先頭の照合だけでは全体の完成を保証しない。</td></tr>
+</tbody></table>
+<p>表示には遅れたデータでも、保存が許可され記録期限に間に合えば、履歴を補うときに取り直す量を減らせます。</p>
+</div></details>
+<table class="combo wide">
+<thead><tr><th scope="col">個別の使い方</th><th scope="col">組み合わせ例</th><th scope="col">組み合わせてできること</th></tr></thead>
+<tbody>
+<tr><th scope="row">画面を見る</th><td>RDP ＋ MoQ ＋ WebTransport</td><td>承認したブラウザへ配信。同条件の画像は一度だけ生成し、最後の購読者が離れたら取得・符号化を休止。</td></tr>
+<tr><th scope="row">ファイルを取得</th><td>画面共有 ＋ 要求・応答 ＋ Bao</td><td>画面を見ながら操作と取得を並行。許可と終了は個別に管理。</td></tr>
+<tr><th scope="row">更新を通知</th><td>MoQ ＋ 要求・応答 ＋ Bao</td><td>通知をきっかけに最新版を照会し、目次で選んだファイルや区画だけを検証して取得。</td></tr>
+<tr><th scope="row">先頭だけを読む</th><td>範囲取得 ＋ 経路管理</td><td>必要な範囲の検証後に残りの取得を省略。ほかの処理が使用中の経路を残し、空いた経路だけを候補から外す。</td></tr>
+<tr><th scope="row">機器に指示</th><td>QUIC ＋ 要求・応答 ＋ DATAGRAM</td><td>制御への応答を待つ間にも期限の短い通知を送信。</td></tr>
+<tr><th scope="row">通話する</th><td>Matrix ＋ QUIC ＋ RTC ＋ MoQ</td><td>Matrix で接続を支援。端末間の制御、通話、トラック配信を並行。</td></tr>
+<tr><th scope="row">処理を依頼</th><td>外部の起動通知 ＋ エージェント間通信</td><td>停止中の相手には本文なしの通知で起動を促し、起動後に承認済みの接続で本文を渡す。</td></tr>
+</tbody>
 </table>
 </section>
-<section id="catalog"><span class="tag">PACTWIRE　 /　 02 / 10</span>
-<h2>通信能力と実装範囲</h2>
-<p>単発の問い合わせなら要求と応答だけで済みます。連続して送るならストリーム、遅れて届くより次の更新を優先するならデータグラムが候補です。必要なときに検証、修復、複数経路などを組み合わせます。</p>
-<p>ここでの「実装済み」にはライブラリの API から使う機能も含みます。通話、配信、ブラウザ接続やプロキシ利用には対応するビルド構成と相手側の対応が必要です。すべての組み合わせをコマンドや画面から選べるわけではありません。</p>
-<div id="filters" class="controls" role="group" aria-label="実装状況で絞り込む"><button aria-pressed="true">すべて</button><button aria-pressed="false">実装済み</button><button aria-pressed="false">未実装</button>
+
+<section class="wrap" id="trust" aria-labelledby="trust-title">
+<div class="section-hd"><span class="number">03</span><h2 id="trust-title">接続と認可の仕組み</h2></div>
+<ol class="chain">
+<li><span class="kicker">01 / Identity</span><strong>鍵の所持を証明</strong><p>公開鍵で相手を識別</p></li>
+<li><span class="kicker">02 / Contact</span><strong>相互に承認</strong><p>ペアリングで承認関係を記録</p></li>
+<li><span class="kicker">03 / Session</span><strong>通信相手を認証</strong><p>再接続でも承認済みの鍵と照合</p></li>
+<li><span class="kicker">04 / 用途別の許可</span><strong>操作ごとに判断</strong><p>画面の閲覧を許可しても入力は拒否できる</p></li>
+</ol>
+<div class="note"><svg class="ico" aria-hidden="true"><use href="#warn"/></svg>相手を発見しただけでは操作権は生じません。用途・方向ごとに許可と有効期間を分け、失効の確認と終了は各機能の手順に従います。</div>
+
+<details>
+<summary><span class="summary-label"><span>どの経路でつなぐか</span><small>候補の交換、NAT 越え、接続の確定と中継の許可</small></span></summary>
+<div class="body">
+<div class="strip"><b>候補を交換</b><i></i><b>許可・暗号条件で絞る</b><i></i><b>接続を試す</b><i></i><b>経路を指名</b></div>
+<table class="two"><tbody>
+<tr><th scope="row">接続を支援</th><td>既存の TCP 接続で候補を交換し、新しい QUIC 接続を確立できます。Matrix で候補を交換した例では、直接接続後に Matrix を遮断しても本文通信は継続しました。</td></tr>
+<tr><th scope="row">直接接続を試す</th><td>双方からの UDP 送信、接続方向の反転、ルーターのポート割り当てを利用できます。依頼する側と接続を始める側は別に選べます。割り当てが成功しても到達性は相手ごとに異なります。</td></tr>
+<tr><th scope="row">経路を選ぶ</th><td>許可された候補を優先順に試し、確定前の失敗なら次へ進みます。確定の有無が不明なら停止。候補が残らなければ本文通信を始めません。</td></tr>
+<tr><th scope="row">本文を中継</th><td>双方が明示的に許可した場合に限り、iroh Relay を利用できます。Relay Protocol v3 が必要です。</td></tr>
+<tr><th scope="row">開示を制限</th><td>候補や接続時刻が支援先に見える場合があります。候補の取得・交換先と本文の中継先は別々に制限します。直接接続に失敗しても自動で中継を許可しません。</td></tr>
+</tbody></table>
+</div></details>
+<details id="position">
+<summary><span class="summary-label"><span>アプリと通信基盤の役割</span><small>VPN、通信エンジン、通話、遠隔操作、外部サービスとの関係</small></span></summary>
+<div class="body">
+<p>アプリが相手、用途、通信特性、許容する経路と暗号条件を指定します。PactWire は条件に合う手段を選び、接続や転送を各通信エンジンに委ねます。専用の中央サーバーや VPN は必須ではありません。</p>
+<p>同じ相手の承認を使っても、配送保証、期限、障害時の扱いは用途ごとに決まります。通話を終えても制御通信は続けられます。</p>
+<div class="strip"><b>アプリ</b><i></i><b>PactWire で用途別に認可</b><i></i><b>承認済みの相手</b></div>
+<table class="two"><tbody>
+<tr><th scope="row">Tailscale・WireGuard</th><td>IP ネットワークを接続。OS のネットワークを通じ、既存アプリを透過的に接続する用途。</td></tr>
+<tr><th scope="row">iroh・libp2p</th><td>iroh は主要な P2P 通信エンジン。モジュール型 P2P の libp2p は実験用バックエンドで利用。</td></tr>
+<tr><th scope="row">WebRTC・MoQ</th><td>それぞれリアルタイム通信と公開・購読型の配信に利用。</td></tr>
+<tr><th scope="row">RustDesk・Sunshine</th><td>遠隔デスクトップで用途が重なります。</td></tr>
+<tr><th scope="row">SSH・SCP</th><td>遠隔実行とファイル転送で用途が共通。PactWire の通信手順に SSH/SCP プロトコル互換性はありません。</td></tr>
+<tr><th scope="row">Matrix・Discord</th><td>メッセージングや通話を提供するサービス。Matrix は接続支援にも利用。</td></tr>
+<tr><th scope="row">MCP</th><td>AI と外部システムを接続。通知やアダプターを介して連携。</td></tr>
+</tbody></table>
+</div></details>
+
+<div id="catalog">
+<h3>通信技術と対応状況</h3>
+<p class="fine">短い照会には要求・応答、連続転送には Stream、鮮度を優先する通知には DATAGRAM を選べます。組み合わせは、両端の対応と用途ごとの許可に依存します。</p>
+<div class="tools">
+<div id="filters" role="group" aria-label="実装状況">
+<button aria-pressed="true">すべて</button><button aria-pressed="false">実装済み</button><button aria-pressed="false">未実装</button>
 </div>
-<details open><summary>接続と経路の選択</summary>
-<div class="entry"><strong>Direct QUIC/UDP・IPv4/IPv6</strong><span>到達できる相手と暗号化した接続を確立し、複数のストリームを利用</span><small>実装済み</small>
+<label class="search js-only">
+<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input type="search" placeholder="例　QUIC、経路" aria-label="通信技術や役割を検索">
+</label>
 </div>
-<div class="entry"><strong>Direct TCP・TLS 1.3</strong><span>QUICと同じ承認済みContactを利用</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>Yamux・QMux</strong><span>一つの TLS/TCP 接続を複数の通信で共有。標準設定は Yamux。QMux は両端で draft-02 を選択</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>QUIC・TCP の経路選択</strong><span>優先順に試行。経路確定前に失敗したときだけ次の候補を試し、確定したか分からないときは停止</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>接続方向の反転</strong><span>要求・返信の役割と接続開始方向を分離</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>現在の接続候補の取得</strong><span>手動指定、Direct Ticket、mDNS/DNS-SD、署名付きPkarr、履歴</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>QADによる外部アドレス観測</strong><span>本文用UDPソケットで観測</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>Matrix・既存Sessionによる接続支援</strong><span>候補交換、双方からのUDP送信、方向反転、別接続確立</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>PCP・NAT-PMP・UPnP IGD</strong><span>許可したルーターにポートの割り当てを依頼。NAT の構成や機器の対応に依存</span><small>実装済み・選択制</small>
-</div>
-<div class="entry"><strong>直接通信・Strict Direct・Relay</strong><span>接続支援と本文中継の許可を分離。支援を終え、直接経路で相手を再認証する構成も選べる</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>HTTPプロキシ経由のiroh Relay</strong><span>プロキシ・CA・到達性の条件に従う</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>Multipath QUIC</strong><span>同じ QUIC 接続で承認済みの複数経路に分配。劣化した経路の利用を抑え、予備指定の経路には本文を送らない</span><small>実装済み・選択制</small>
-</div>
-<div class="entry"><strong>接続ごとの使い分け</strong><span>同じ相手への複数の接続から、処理ごとに経路を選択。利用中の経路を残して空いた経路を外せる</span><small>実装済み・選択制</small>
-</div>
-<div class="entry"><strong>MASQUE・HTTPS CONNECT</strong><span>許可したプロキシ経由で UDP を運ぶ場合は HTTP/2・HTTP/3 の CONNECT-UDP、TCP なら HTTPS CONNECT を選択。相手の認証は別に行う</span><small>実装済み・選択制</small>
-</div>
+<div id="status" role="status"></div>
+<div class="panel shelf">
+<details open><summary><span>接続と経路の選択</span><small>14 項目</small></summary>
+<div class="entry"><strong>Direct QUIC/UDP・IPv4/IPv6</strong><span>到達できる相手と暗号化した接続を確立し、複数のストリームを利用</span><small>実装済み</small></div>
+<div class="entry"><strong>Direct TCP・TLS 1.3</strong><span>QUICと同じ承認済みContactを利用</span><small>実装済み</small></div>
+<div class="entry"><strong>Yamux・QMux</strong><span>一つの TLS/TCP 接続を複数の通信で共有。標準設定は Yamux。QMux は両端で draft-02 を選択</span><small>実装済み</small></div>
+<div class="entry"><strong>QUIC・TCP の経路選択</strong><span>優先順に試行。経路確定前に失敗したときだけ次の候補を試し、確定したか分からないときは停止</span><small>実装済み</small></div>
+<div class="entry"><strong>接続方向の反転</strong><span>要求・返信の役割と接続開始方向を分離</span><small>実装済み</small></div>
+<div class="entry"><strong>現在の接続候補の取得</strong><span>手動指定、Direct Ticket、mDNS/DNS-SD、署名付きPkarr、履歴</span><small>実装済み</small></div>
+<div class="entry"><strong>QADによる外部アドレス観測</strong><span>本文用UDPソケットで観測</span><small>実装済み</small></div>
+<div class="entry"><strong>Matrix・既存Sessionによる接続支援</strong><span>候補交換、双方からのUDP送信、方向反転、別接続確立</span><small>実装済み</small></div>
+<div class="entry"><strong>PCP・NAT-PMP・UPnP IGD</strong><span>許可したルーターにポートの割り当てを依頼。NAT の構成や機器の対応に依存</span><small>実装済み・選択制</small></div>
+<div class="entry"><strong>直接通信・Strict Direct・Relay</strong><span>接続支援と本文中継を別々に許可。Strict Direct は支援を終えて直接経路で相手を再認証。iroh Relay の利用には Protocol v3 が必要</span><small>実装済み</small></div>
+<div class="entry"><strong>HTTPプロキシ経由のiroh Relay</strong><span>プロキシ・CA・到達性の条件に従う</span><small>実装済み</small></div>
+<div class="entry"><strong>Multipath QUIC</strong><span>同じ QUIC 接続で承認済みの複数経路に分配。劣化した経路の利用を抑え、予備指定の経路には本文を送らない</span><small>実装済み・選択制</small></div>
+<div class="entry"><strong>接続ごとの使い分け</strong><span>同じ相手への複数の接続から、処理ごとに経路を選択。利用中の経路を残して空いた経路を外せる</span><small>実装済み・選択制</small></div>
+<div class="entry"><strong>MASQUE・HTTPS CONNECT</strong><span>許可したプロキシ経由で UDP を運ぶ場合は HTTP/2・HTTP/3 の CONNECT-UDP、TCP なら HTTPS CONNECT を選択。相手の認証は別に行う</span><small>実装済み・選択制</small></div>
 </details>
-<details open><summary>相手の認証と用途別の認可</summary>
-<div class="entry"><strong>公開鍵による相互認証・Pairing</strong><span>相互承認したContactを基準に通信</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>Identity・Contactの管理</strong><span>改名、取消、削除、Profile</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>管理鍵のローテーション・承認移行</strong><span>旧鍵で認証できる猶予と経路条件が必要</span><small>実装済み・選択制</small>
-</div>
-<div class="entry"><strong>通信承認と用途・操作認可の分離</strong><span>用途ごとの個別許可、既定拒否の操作ポリシー</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>通信中のContact失効監視</strong><span>確認時期・終了処理は各能力の契約による</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>X25519MLKEM768 Hybrid鍵交換</strong><span>対応QUIC/TCP本文の優先・必須設定</span><small>実装済み・選択制</small>
-</div>
-<div class="entry"><strong>探索・支援・本文の暗号条件分離</strong><span>各手段が満たせない条件では使用不可</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>RTC・WebTransport等への認証の紐付け</strong><span>署名付き記述、実際の証明書・委任鍵などを照合</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>長期認証鍵自体の耐量子化</strong><span>長期認証はEd25519</span><small class="future">未実装</small>
-</div>
+<details><summary><span>相手の認証と用途別の認可</span><small>9 項目</small></summary>
+<div class="entry"><strong>公開鍵による相互認証・Pairing</strong><span>相互承認したContactを基準に通信</span><small>実装済み</small></div>
+<div class="entry"><strong>Identity・Contactの管理</strong><span>改名、取消、削除、Profile</span><small>実装済み</small></div>
+<div class="entry"><strong>管理鍵のローテーション・承認移行</strong><span>旧鍵で認証できる猶予と経路条件が必要</span><small>実装済み・選択制</small></div>
+<div class="entry"><strong>通信承認と用途・操作認可の分離</strong><span>用途ごとの個別許可、既定拒否の操作ポリシー</span><small>実装済み</small></div>
+<div class="entry"><strong>通信中のContact失効監視</strong><span>確認時期・終了処理は各能力の契約による</span><small>実装済み</small></div>
+<div class="entry"><strong>X25519MLKEM768 Hybrid鍵交換</strong><span>対応する QUIC・TCP の本文通信で優先または必須に設定。長期認証鍵とは別に選択</span><small>実装済み・選択制</small></div>
+<div class="entry"><strong>探索・支援・本文の暗号条件分離</strong><span>各手段が満たせない条件では使用不可</span><small>実装済み</small></div>
+<div class="entry"><strong>RTC・WebTransport等への認証の紐付け</strong><span>RTC は署名付きの接続情報と実際の DTLS 証明書を照合。WebTransport は委任した短期鍵と照合</span><small>実装済み</small></div>
+<div class="entry"><strong>長期認証鍵自体の耐量子化</strong><span>長期認証には Ed25519 を使用</span><small class="future">未実装</small></div>
 </details>
-<details open><summary>通信能力とデータの扱い</summary>
-<div class="entry"><strong>要求と応答</strong><span>どちらからでも依頼できる。受理、処理枠の不足、失敗、結果不明を区別</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>Stream</strong><span>双方向の連続バイナリ転送、大容量ファイル、専用入出力</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>QUIC DATAGRAM</strong><span>順序や到達を保証しない短いデータを、同じ接続の要求・応答と並行して送信</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>前方誤り訂正（FEC）</strong><span>欠けたデータを修復片で補う。用途に応じて XOR、Reed–Solomon、RaptorQ などを両端で合意して利用。通常のデータグラムには自動で付かない</span><small>実装済み・選択制</small>
-</div>
-<div class="entry"><strong>通知の条件付き複製</strong><span>アプリが重要度と出口の関係を指定し、期限や経路の観測値を基に別の承認済み接続にも送るかを判断。受信側で重複を除く</span><small>実装済み・選択制</small>
-</div>
-<div class="entry"><strong>MoQ</strong><span>許可された映像やデータを名前付きトラックとして公開・購読。専用の TLS/TCP＋QMux、直接の QUIC、MASQUE 経由の QUIC、WebTransport に対応</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>RTC</strong><span>承認した相手との通話。ネイティブでは音声（PCMU・Opus）、映像（VP8・H.264）、DataChannel を利用可能</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>WebTransport</strong><span>承認した短期鍵によるブラウザ接続、双方向・単方向StreamとDATAGRAM</span><small>実装済み</small>
-</div>
-<div class="entry"><strong>Bao / BLAKE3</strong><span>内容IDと範囲証明による部分検証・取得再開・選択取得</span><small>実装済み</small>
-</div>
+<details><summary><span>通信能力とデータの扱い</span><small>11 項目</small></summary>
+<div class="entry"><strong>要求と応答</strong><span>どちらからでも依頼できる。受理、処理枠の不足、失敗、結果不明を区別</span><small>実装済み</small></div>
+<div class="entry"><strong>Stream</strong><span>双方向の連続バイナリ転送、大容量ファイル、専用入出力</span><small>実装済み</small></div>
+<div class="entry"><strong>QUIC DATAGRAM</strong><span>順序や到達を保証しない短いデータを、同じ接続の要求・応答と並行して送信</span><small>実装済み</small></div>
+<div class="entry"><strong>前方誤り訂正（FEC）</strong><span>欠けたデータを修復片で補う。用途に応じて XOR、Reed–Solomon、RaptorQ などを両端で合意して利用。通常のデータグラムには自動で付かない</span><small>実装済み・選択制</small></div>
+<div class="entry"><strong>通知の条件付き複製</strong><span>アプリが重要度と出口の関係を指定し、期限や経路の観測値を基に別の承認済み接続にも送るかを判断。受信側で重複を除く</span><small>実装済み・選択制</small></div>
+<div class="entry"><strong>MoQ</strong><span>許可された映像やデータを名前付きトラックとして公開・購読。専用の TLS/TCP＋QMux、直接の QUIC、MASQUE 経由の QUIC、WebTransport に対応</span><small>実装済み</small></div>
+<div class="entry"><strong>RTC</strong><span>承認した相手との通話。ネイティブでは音声（PCMU・Opus）、映像（VP8・H.264）、DataChannel を利用可能</span><small>実装済み</small></div>
+<div class="entry"><strong>WebTransport</strong><span>承認した短期鍵によるブラウザ接続、双方向・単方向StreamとDATAGRAM</span><small>実装済み</small></div>
+<div class="entry"><strong>Bao / BLAKE3</strong><span>内容IDと範囲証明による部分検証・取得再開・選択取得</span><small>実装済み</small></div>
 <div class="entry"><strong>選択的な画像生成と状態復元</strong><span>事象ごとに必要な領域を画像化。値の完全一致が必要なら、保持した版から復元して照合</span><small>実装済み</small></div>
 <div class="entry"><strong>接続を閉じた後の処理</strong><span>依頼を引き受けた相手に再接続し、状態を照会。許可された結果を部分取得</span><small>実装済み</small></div>
 </details>
-<p>同じ相手への通信でも、ファイルは欠けた部分を補って完成させ、独立して読める画像は古いものを次の画像に置き換えられます。個々の操作記録や前のフレームを参照する映像には、そのまま同じ省略はできません。</p>
-</section>
-<section id="trust"><span class="tag">PACTWIRE　 /　 03 / 10</span>
-<h2>認証・認可・接続協調</h2>
-<div class="steps"><b>Identity<br>鍵の所持を証明</b><span>→</span><b>Pairing<br>双方が承認</b><span>→</span><b>Contact<br>承認関係を記録</b>
 </div>
-<p>再接続時には相手が承認済みの鍵に対応することを確認します。アドレスの発見や接続の成功だけでは操作権限は生じません。</p>
-<div class="duo">
-<div class="box">
-<h3>用途・方向・寿命</h3><p>同じContactを信頼の起点にしても、用途の許可や寿命は独立しています。閲覧だけ許して操作させない、通話だけを終了して制御通信を続ける、といった構成が可能です。</p>
-<p>通信中の失効検知と終了処理は各能力の契約に従います。管理鍵の移行には旧鍵で認証できる猶予が必要です。</p>
-</div>
-<div class="box">
-<h3>暗号条件と実際の通信相手</h3><p>探索・接続支援・本文に別々の条件を設定できます。対応経路でのハイブリッド鍵交換は、長期認証鍵 Ed25519 の耐量子化とは別の課題です。</p><p>ブラウザに音声や映像の送受信を任せ、誰との通話を許すかを PactWire で判断する構成もあります。</p>
-</div>
-</div>
-<h3>接続協調と本文の経路は別々に決める</h3>
-<div class="steps"><b>候補の取得・交換</b><span>→</span><b>許可条件で絞り込み</b><span>→</span><b>接続試行・経路指名</b>
-</div><p>依頼する側と接続を開始する側は独立です。方向反転や NAT マッピングで直接接続を試し、許可された経路が残らなければ通信を開始しません。直接接続に失敗しても、本文の中継が自動的に許可されることはありません。</p>
-<div class="duo">
-<figure class="box">
-<h3>接続・通信構造</h3>
-<svg viewBox="0 0 340 270" role="img" aria-label="Peer間の直接通信、任意の接続支援経路、許可制の本文中継経路を区別した構造">
-<rect x="70" y="8" width="200" height="62" rx="8" fill="#344856" stroke="#9bb4ca" stroke-dasharray="4 3"/>
-<g text-anchor="middle"><text x="170" y="27" font-size="13" font-weight="bold">接続支援経路（任意）</text><text x="170" y="44" font-size="11">候補交換・接続協調</text><text x="170" y="59" font-size="10">Matrix、既存Sessionなど</text></g>
-<path d="M57 110 L100 70 M283 110 L240 70" fill="none" stroke="#9bb4ca" stroke-dasharray="5 4" stroke-width="1.5"/>
-<g fill="#123337" stroke="#62efd0"><rect x="5" y="110" width="105" height="66" rx="8"/><rect x="230" y="110" width="105" height="66" rx="8"/></g>
-<g text-anchor="middle"><text x="57" y="131" font-size="12" font-weight="bold">PactWire</text><text x="57" y="148" font-size="11">Peer A</text><text x="57" y="163" font-size="10">Identity / Contact</text><text x="283" y="131" font-size="12" font-weight="bold">PactWire</text><text x="283" y="148" font-size="11">Peer B</text><text x="283" y="163" font-size="10">Identity / Contact</text></g>
-<path d="M110 143 H230 M118 138 L110 143 L118 148 M222 138 L230 143 L222 148" stroke="#62efd0" stroke-width="2" fill="none"/>
-<g text-anchor="middle"><text x="170" y="128" font-size="12" font-weight="bold">直接通信</text><text x="170" y="160" font-size="10">QUIC / TCP 等</text></g>
-<path d="M57 176 V234 H95 M283 176 V234 H245" stroke="#9bb4ca" stroke-width="1.5" fill="none"/>
-<rect x="95" y="210" width="150" height="48" rx="8" fill="#344856" stroke="#9bb4ca"/>
-<g text-anchor="middle"><text x="170" y="229" font-size="12" font-weight="bold">本文中継経路</text><text x="170" y="245" font-size="10">明示的に許可した場合</text></g>
-</svg>
-<figcaption>接続支援と本文中継は異なる役割。いずれも必須ではなく、図は経路の選択肢を示します。すべての経路を同時に使うことを意味しません。</figcaption></figure>
-<div>
-<h3>外部支援を切り離した試験</h3><p>Matrix で候補を交換してから直接接続し、その後 Matrix への通信を遮断しても、両端の本文通信が続くことを確認しました。</p>
-<p>すでにある TCP 接続で候補を交換し、新しく QUIC 接続を確立することもできます。</p>
-<p>一方、候補や接続時刻等が支援者に見える場合があります。第三者に接続情報も渡したくない場合は、本文の中継に加えて、候補の交換や照会に使う支援先も制限します。</p>
-</div>
+<p class="fine">実装済みの機能もすべてが CLI や画面から選べるわけではありません。通話・配信・ブラウザ接続・プロキシ利用には対応する構成が必要です。</p>
 </div>
 </section>
-<section id="apps"><span class="tag">PACTWIRE　 /　 04 / 10</span>
-<h2>応用と実証範囲</h2>
-<h3 id="リモートアクセスsshscpライク">リモートアクセス（SSH・SCPライク）</h3>
-<ul>
-<li>リモートコマンド実行、対話型シェル・PTY・TUI</li>
-<li>標準入力・標準出力・標準エラー・終了コード</li>
-<li>ファイル送受信・ディレクトリ再帰転送</li>
-<li>TCPポートフォワーディング（同時32接続までの構成）</li>
-<li>LinuxにおけるBubblewrapを利用した実行隔離</li>
-<li>Windows・Linux間のファイル操作やLinuxホストへの接続</li>
-</ul>
-<p>VPNや公開SSHサーバーを必須とせず、承認した相手と個別に許可した操作を既存Session上で利用できます。SSH/SCPプロトコル互換実装ではありません。</p>
-<p>汎用コマンドやシェルを提供できるのは隔離条件を満たす Linux ホストです。Windows から Linux に処理を依頼できますが、Windows ホスト上での汎用実行は無効です。</p>
-<h3 id="リモートデスクトップpactwire-for-rdp">リモートデスクトップ（PactWire for RDP）</h3>
-<p>画面の閲覧、操作、音声の利用を分けて許可します。操作と音声は既定で無効です。表は対応環境を合わせた一覧です。<a href="#limits">OS と役割ごとの違い</a>も確認してください。</p>
-<table>
-<thead>
-<tr class="header">
-<th>分類</th>
-<th>利用例と条件</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>画面</td>
-<td>デスクトップ全体、単一ウィンドウ、表示出力の選択</td>
-</tr>
-<tr class="even">
-<td>映像</td>
-<td>JPEG 差分、連続ストリーム、H.264・HEVC・AV1、静止補正。映像方式は両端のビルドと利用可能なコーデックに依存</td>
-</tr>
-<tr class="odd">
-<td>GPU</td>
-<td>NVENC・QSV・VA-API等の対応経路。Windows実機ではNVENC H.264/HEVC等を検証</td>
-</tr>
-<tr class="even">
-<td>入力</td>
-<td>マウス、キーボード、タッチ、ゲームパッド（OS ごとに対応・検証範囲が異なる）</td>
-</tr>
-<tr class="odd">
-<td>音声・周辺機器</td>
-<td>システム音声、マイク、カメラ、明示的なクリップボード・ファイル受け渡し</td>
-</tr>
-<tr class="even">
-<td>共有</td>
-<td>複数Contactの同時閲覧、途中参加、個別終了、操作権の交代</td>
-</tr>
-<tr class="odd">
-<td>仮想画面</td>
-<td>Xvfb、Swayの追加出力、導入済みSudoVDAへのWindows仮想出力要求</td>
-</tr>
-<tr class="even">
-<td>負荷制御</td>
-<td>静止・非表示時の取得休止、購読需要に応じた処理、画面取得・符号化の共有</td>
-</tr>
-</tbody>
-</table>
-<p>Windowsのログイン前・ロック中の操作は、別途許可した転送経路とOS標準RDP・NLA・証明書検証を利用する構成です。実ログイン、仮想出力の生成、UAC等は未確認であり、独自の画面共有経路が保護デスクトップを操作できることを意味しません。</p>
-<h4 id="aiエージェント向けの観測操作">AIエージェント向けの観測・操作</h4>
-<p>Windows UI Automation、Linux AT-SPI、macOS Accessibility APIを用いて、選択したアプリケーションや窓を構造化観測し、画面全体を送らずに操作できる経路も存在します。</p>
-<ul>
-<li>構造化観測、ラベル開示、ボタン実行、空欄入力、選択・開閉を個別に認可</li>
-<li>ホスト側での操作権取消、観測を維持した再委譲</li>
-<li>古くなった画面観測に基づく操作を拒否する方式</li>
-<li>対応する入力欄のマスキング（独自描画や走査間の表示は保証外）</li>
-<li>標準入出力を通じた外部プロセスからの観測・入力</li>
-</ul>
-<p>人間向けの遠隔デスクトップとAI向けのPC操作基盤を、同じ相手認証・経路選択の下で利用できます。入力元識別、観測と操作の間の競合、OSごとの実機対応には制約があります。</p>
-<h3 id="検証付きデータ転送bao">検証付きデータ転送（Bao）</h3>
-<p>ファイルの内容をBLAKE3の根と期待バイト長で識別し、Bao の範囲証明で検証します。</p>
-<figure class="map"><strong>同じ内容 ID に対する範囲検証</strong>
-<div class="steps"><b>提供元 A　範囲 1・2</b><b>提供元 B　範囲 3・4</b>
-</div>↓　各範囲と証明を照合　↓<div class="blocks"><i>1 ✓</i><i>2 ✓</i><i class="alt">3 ✓</i><i class="alt">4 ✓</i>
-</div><figcaption>取得元が異なっても検証基準は共通。色は提供元を示します。</figcaption></figure><ul>
-<li>全量受信前に検証済みの部分を逐次利用</li>
-<li>任意の連続バイト範囲だけを取得</li>
-<li>切断後に保存済みの範囲と証明を再検証し、不足分を取得</li>
-<li>独立して承認された複数提供元に範囲を割り当てて並行・補完取得</li>
-<li>同じ内容IDに対するローカル証明からオフライン復元</li>
-<li>目次から必要なファイルや区画を選択し、保持済みの同じ内容を再利用</li>
-</ul>
-<p>信頼できる内容 ID が基準です。旧版のどこが移動したか分かるときは、残った部分を使って新版の候補を作れます。新版に一致すると確認できなければ、不足分を取得して照合します。一部を検証して読めても、ファイル全体が完成したとは限りません。</p>
-<h3 id="エージェント間通信">エージェント間通信とサービス連携</h3>
-<p>接続を始めた側と、仕事を依頼する側を分けられます。すぐに答えられる問い合わせにはその場で返信し、時間のかかる依頼には受理だけを返して、後から元の依頼に対応する回答を送れます。</p>
-<div class="duo">
-<div class="box"><h3>相手を呼び出す</h3>
-<p>外部サービスへ本文を含まない通知を送り、相手が起動してから承認済みの接続で本文を渡す構成です。準備を待つ間、送信側は依頼を保持します。通知だけで受理や実行は確定しません。</p></div>
-<div class="box"><h3>受信した依頼を残す</h3>
-<p>必要なら受信箱への保存後に受理を返し、再起動後に相手の鍵を照合して読み出せます。保存は選択制で、所有者専用の領域に平文が残ります。自動応答には送信してよい内容と操作の制限が必要です。</p></div>
-</div>
-<h3 id="jobs">接続を閉じて、後から結果を読む</h3>
-<div class="steps"><b>依頼を受理</b><span>→</span><b>切断中も処理</b><span>→</span><b>再接続して照会</b><span>→</span><b>必要な部分を取得</b></div>
-<p>たとえば解析を依頼し、終了を待たずに接続を閉じます。実行側が稼働し、許可と期限が続く間は処理を継続できます。再接続後は許された範囲で状態を照会したり、取消を依頼したりできます。完了しても、結果が保存されているとは限りません。読み出すには保持期限内で、かつ取得の許可が必要です。</p>
-<p>完成した報告書の冒頭で判断できるなら、照会と一緒に先頭最大 16 KiB を検証して読み、そこで終えられます。続きが必要なら同じ成果物の検証済み部分を再利用します。受信箱に依頼を保存しても、実行側の再起動をまたぐ処理の継続や外部操作の厳密な一回性は保証されません。</p>
-<h3 id="chat">実験用チャットで試していること</h3>
-<p>Matrix の平文ルームと、承認した相手への PactWire 通信を選びます。ルームの本文は参加者とサーバーに見えます。直接通信が途切れてもルームに自動転送しません。エージェントとのやりとりはテキストに限ります。</p>
-<p>添付と通話の依頼には直接接続を使います。添付は受信者が同意してから取得し、検証した量とファイル全体を保存できる状態を分けて表示します。同じ起動中に同じ相手から同内容のファイルを再提案されれば、揃っている区画を再検証して使えます。</p>
-<p>ブラウザ同士の一対一通話では、相手の確認、通話の許可、接続情報の交換を検証しました。通話中に相手の承認の失効や経路の変化を検知したら停止します。ブラウザが休止している間の即時検知や、メディアの経路が常に直接であることは保証しません。</p>
-</section>
-<section id="position"><span class="tag">PACTWIRE　 /　 05 / 10</span>
-<h2>設計上の特徴と位置づけ</h2>
-<p>アプリケーションが選んだ相手と用途を、PactWire が各通信方式の接続や許可に結び付けます。どこまでの通信を引き受けるかを、ネットワーク全体をつなぐ場合と比べてみます。</p>
-<div class="duo">
-<div class="box">
-<h3>IP ネットワークを接続</h3><p>既存アプリ → OS のネットワーク → VPN</p><p>IP を前提とした複数の既存アプリを透過的に接続する用途に向きます。</p>
-</div>
-<div class="box">
-<h3>相手と用途を指定して接続</h3><p>アプリ → PactWire → 承認済み Peer</p><p>アプリが通信能力を選び、相手ごとに利用できる操作と経路を制限します。</p>
-</div>
-</div><p>設計上の特徴は、相手の承認を複数の能力で再利用しながら、配送保証や利用期限、障害時の判断を能力ごとに保つ点です。たとえば応答が途絶えたコマンドは実行済みかもしれません。結果不明として扱い、無条件には再実行しません。</p>
-<table>
-<thead>
-<tr class="header">
-<th>技術・製品群</th>
-<th>主な役割とPactWireとの関係</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Tailscale・WireGuard</td>
-<td>IPネットワーク接続。PactWireはアプリケーションが選ぶ相手・用途の通信</td>
-</tr>
-<tr class="even">
-<td>iroh</td>
-<td>主要なP2P通信エンジンとして活用</td>
-</tr>
-<tr class="odd">
-<td>libp2p</td>
-<td>モジュール型P2Pネットワーク。重なる領域があり、実験用バックエンドでも利用</td>
-</tr>
-<tr class="even">
-<td>WebRTC・MoQ</td>
-<td>リアルタイム通信・配信を担う能力として活用</td>
-</tr>
-<tr class="odd">
-<td>RustDesk・Sunshine</td>
-<td>遠隔デスクトップ。応用領域が重なる</td>
-</tr>
-<tr class="even">
-<td>SSH・SCP</td>
-<td>遠隔実行・ファイル転送。同様の用途を別の通信基盤で提供</td>
-</tr>
-<tr class="odd">
-<td>Matrix・Discord</td>
-<td>メッセージング・通話等の上位サービス。Matrixは実際に接続支援にも活用</td>
-</tr>
-<tr class="even">
-<td>MCP</td>
-<td>AIと外部システムの接続・連携。通知やAdapterで補完</td>
-</tr>
-</tbody>
-</table>
-<p>個別製品との機能・安全性・性能の優劣を主張する比較ではなく、何を担う技術なのかという位置づけです。</p>
-</section>
-<section id="mix"><span class="tag">PACTWIRE　 /　 06 / 10</span>
-<h2>通信能力の組み合わせ</h2>
-<div class="steps"><b>更新を通知<br>MoQ</b><span>→</span><b>正本を照会<br>要求と応答</b><span>→</span><b>必要範囲を検証<br>Bao</b>
-</div><p>配布物の更新を知らせるとき、通知は「見に行くきっかけ」にできます。通知を逃しても、承認した相手に現在の版と目次の内容 ID を照会すれば、どのファイルを取りに行くか判断できます。個々の通知をすべて残す必要がある場合は、別に履歴が必要です。</p>
-<h3>何を省けるかは、手元の情報で変わる</h3>
-<div class="duo">
-<div class="box"><h3>ファイルの更新</h3>
-<p>初回は全体、同じ位置の一部だけが変わるなら変更区画と目次だけ。挿入で位置がずれた場合は、どこが移動したか分かれば、旧版と新しく届いた両端から組み立てて全体を照合できます。</p>
-<p>要求を分けると証明が重複することがあります。Bao の証明のまとまりに合わせて分割位置を調整し、実際に要求する量を見積もれます。経路の混雑や所要時間は別に判断します。</p></div>
-<div class="box"><h3>必要なところで終了</h3>
-<p>目次だけ、先頭の報告だけ、と目的が決まっていれば、必要な範囲を検証したところで残りの取得を省けます。ほかの処理が利用中の経路を守り、空いた経路だけを候補から外せます。</p>
-<p>共有する接続そのものを閉じる操作とは別です。後で全量を読むなら、小分けにした分だけ要求や証明が増える場合があります。</p></div>
-<div class="box"><h3>変化の有無を先に確認</h3>
-<p>受信者が照合済みの値を保持し、発行者が新版でも内容は同じと確認できれば、本文を送り直さず版だけを進められます。本文の複製やハッシュの再計算も省けます。無応答から不変とは判断できません。</p>
-<p>内容が変われば、差分か独立した値を受け取ります。旧版をほかの利用者と共有している間は別の領域に復元して照合し、単独で持つ場合は照合後に変更部分を書き戻せます。</p></div>
-<div class="box"><h3>観測した値を記録にも使う</h3>
-<p>発行者が示した値と完全に一致することを確認した版なら、別に保存が許されている場合に、そのまま履歴で共有できます。表示には遅れても記録の期限に間に合うデータを残せば、後から取り直す量も減ります。</p>
-<p>JPEG で外観を確かめること、認証した発行者の値を正確に再現すること、外部から得た信頼できる内容 ID と一致することは、それぞれ異なる保証です。</p></div>
-</div>
-<h3>複数の用途を組み合わせた例</h3>
-<table>
-<thead>
-<tr class="header">
-<th>実装・検証した組み合わせ</th>
-<th>実現すること</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Matrix＋QUIC＋RTC＋MoQ</td>
-<td>Matrix で接続を支援し、端末間の制御、通話、トラック配信を並行して利用</td>
-</tr>
-<tr class="even">
-<td>QUIC＋要求・応答＋DATAGRAM</td>
-<td>制御の応答を待つ間にも、期限の短いデータを送信</td>
-</tr>
-<tr class="odd">
-<td>RDP＋MoQ＋WebTransport</td>
-<td>承認したブラウザへの画面配信、購読需要に応じた画面取得の休止</td>
-</tr>
-<tr class="even">
-<td>MoQ＋要求・応答＋Bao</td>
-<td>資産の公開・更新通知、正本照会、検証付き選択取得</td>
-</tr>
-<tr class="odd">
-<td>画面共有＋Bao＋要求・応答</td>
-<td>共有・操作・ファイル取得の並行利用、独立した終了と許可</td>
-</tr>
-<tr class="even">
-<td>エージェント連携＋起動通知</td>
-<td>外部サービスによる起動と、承認済みの相手への本文の受け渡しを分離</td>
-</tr>
-<tr><td>RTC＋MoQ</td><td>通話と配信で音源の読み出しと PCMU 音声の符号化を共有。送信先の許可と停止は別々に管理</td></tr>
-</tbody>
-</table>
-<div class="steps"><b>ブラウザの購読停止</b><span>→</span><b>配信需要がゼロ</b><span>→</span><b>取得・符号化を休止</b>
-</div><p>ブラウザが画面の購読をやめ、ほかに必要とする相手もいなければ、配信元の画面取得や符号化を休止できます。表示したい相手が複数いても、同じ設定の画像は一度だけ作って共有できます。</p>
-</section>
-<section id="results"><span class="tag">PACTWIRE　 /　 07 / 10</span>
-<h2>性能と検証結果</h2>
-<p>Linux の同一ホスト内で、直接接続を使って比較した例です。各カードの上の棒が比較元、下が組み合わせた場合です。棒の長さは同じカードの中で比べてください。実回線での速度や到達率を保証する値ではありません。</p>
-<div class="grid">
-<div class="box">
-<span class="tag">01　/　検証付き取得</span>
-<h3>新版の応答量</h3>
-<p class="stat">1,052,928 → <em>66,440 B</em></p>
-<div class="meter"><i style="width:100%"></i></div>
-<div class="meter"><i style="width:6.31%"></i></div>
-<p>1 MiB の中央 1 B を変更。全体を取る場合と、検証済みの旧版を使って目次と変更区画だけを取る場合の、証明込みの応答量です。</p>
-</div>
-<div class="box">
-<span class="tag">02　/　選択的な観測</span>
-<h3>画像の符号化回数</h3>
-<p class="stat">8 → <em>2 回</em></p>
-<div class="meter"><i style="width:100%"></i></div>
-<div class="meter"><i style="width:25%"></i></div>
-<p>計器の異常を別の信号で判定。全画面を毎回送る場合と、異常が始まった 2 回だけ計器の領域を送る場合です。</p>
-</div>
-<div class="box">
-<span class="tag">03　/　実行結果の取得</span>
-<h3>全体の完了時間</h3>
-<p class="stat">29.47 → <em>6.45 ms</em></p>
-<div class="meter"><i style="width:100%"></i></div>
-<div class="meter"><i style="width:21.89%"></i></div>
-<p>完成済みの 1 MiB を直接の QUIC 接続で取得。状態照会で先頭も受け取り、開設済みの専用接続で残りを検証しました。先頭は 1.06 ms で読めました。</p>
-</div>
-</div>
-<h3>どんなときに結果が変わるか</h3>
-<details open><summary>旧版はどの部分が残っているか</summary>
-<p>QUIC と TLS/TCP＋Yamux で各 1 回。実際の要求範囲から算出した Bao 応答量は両方式で同じでした。隣接データと証明を含み、要求、暗号化、受信確認、再送を除きます。</p>
-<table><thead><tr><th>1 MiB の更新内容</th><th>全体を取得</th><th>旧版を利用</th><th>取得するもの</th></tr></thead><tbody>
-<tr><td>先頭に 1 B 挿入し末尾を削除</td><td>1,052,928 B</td><td>33,536 B</td><td>位置の対応が既知。両端を各 16 KiB 取得し、復元した全体を照合</td></tr>
-<tr><td>中央 1 B の変更</td><td>1,052,928 B</td><td>66,440 B</td><td>固定位置の 16 区画のうち 1 区画と目次</td></tr>
-<tr><td>保持する旧世代への復帰</td><td>1,052,928 B</td><td>712 B</td><td>全区画が残っているので目次のみ</td></tr>
-<tr><td>全面変更</td><td>1,052,928 B</td><td>1,052,360 B</td><td>目次と全区画。要求は 4 回から 17 回に増加</td></tr>
+
+<section id="apps" class="wrap" aria-labelledby="apps-title">
+<div class="section-hd"><span class="number">04</span><h2 id="apps-title">用途と対応環境</h2></div>
+<p class="intro">接続、ペアリング、遠隔操作、転送にはコマンドラインから使える機能があります。観測版の再構成や実行結果の先頭確認は、アプリが API を組み合わせて使います。</p>
+<div class="panel">
+<details id="リモートアクセスsshscpライク">
+<summary><span class="summary-label"><span>リモートアクセス</span><small>コマンド、シェル、ファイル、ポート転送</small></span></summary>
+<div class="body">
+<p>SSH・SCP に似た使い方を、承認済みの Session 上で提供します。公開 SSH サーバーや VPN は不要です。SSH・SCP の通信プロトコルとは互換性がありません。</p>
+<table class="two"><tbody>
+<tr><th scope="row">実行</th><td>リモートコマンド、対話型シェル、PTY、TUI。標準入力・標準出力・標準エラー・終了コードを扱えます。汎用実行を提供するのは Bubblewrap による隔離条件を満たす Linux ホストです。</td></tr>
+<tr><th scope="row">転送</th><td>ファイル送受信とディレクトリ再帰転送。Windows と Linux の間でも利用できます。</td></tr>
+<tr><th scope="row">接続の転送</th><td>TCP ポートフォワーディング。同時 32 接続までの構成があります。</td></tr>
 </tbody></table>
-<p>全面変更では 1 回あたり 64 B の要求を足すと、全体取得の 1,053,184 B に対して区画方式は 1,053,448 B です。ほとんど再利用できないときは、一括して取得する方が少なく済みます。</p>
-</details>
-<details open><summary>異常を知るために全画面が必要か</summary>
-<p>採取済みの合成画面 8 枚で、全画面（640 × 360）と計器部分（160 × 96）を比較しました。JPEG 品質 80、MoQ で QUIC と TCP/TLS＋QMux の 2 者に配信。どちらの方式でも必要な 2 場面を両者が復号し、確認できました。</p>
-<p>送信した画像の本文合計は 348,036 B から 12,272 B に、生成・通信・受信確認で全スレッドが使った CPU 時間は 48.263 ms から 9.816 ms に減りました。時間は 12 回の中央値で、接続、購読、撮影、実機表示は含みません。</p>
-<p>最初の必要画像が両者に届いて確認できるまでの経過時間は、領域だけを毎回送ると 1.933 ms、異常時だけ送ると 3.767 ms でした。画像そのものから異常を見つける用途では、検知前の画像を省けません。</p>
-</details>
-<details open><summary>専用の接続を既に開いているか</summary>
-<p>状態照会から両端の処理が終わるまでを各 4 回測った中央値です。制御接続だけで 23 回やりとりすると 29.47 ms。照会と先頭の確認を 1 回にまとめ、専用接続で 4 回要求すると 6.45 ms でした。いずれも受信側には最初にデータがない状態です。</p>
-<p>全量を急ぐなら、先頭を付けずに照会してから専用接続で取る方法もあります。同じ条件で完了は 6.29 ms でしたが、読み始めもその時点でした。</p>
-<p>別の 128 KiB の例では、照会後の専用取得は 1.917 ms。別に測った開設費を各回に足すと 7.173 ms という試算になり、制御接続だけの 4.720 ms より遅くなりました。</p>
-</details>
-<h3>一部が届かないとき、何を守るか</h3>
-<div class="duo">
-<div class="box"><h3>欠けた部分を復元する</h3>
-<div class="blocks" aria-label="A、B、D と修復片から C を復元する例"><i>A</i><i>B</i><i class="empty">×</i><i>D</i><i class="alt">修復</i></div>
-<p>たとえば 4 片の排他的論理和（XOR）を追加で送ると、C だけが欠けても残りの 3 片と修復片から復元できます。再送を待たずに済む一方、欠けなかったときも追加分を送ります。</p></div>
-<div class="box"><h3>結果を届け直す</h3>
-<p>元の記録が必要なら、修復できなかった箇所を選んで再要求できます。最新の画像さえあればよいなら、許可された配信で独立して読める新しい画像を求める方法もあります。後者では途中の記録は戻りません。</p>
-<p>小さな通知が急ぎなら、修復を待つ代わりに、使える別経路へ同時に送る選択肢があります。</p></div>
-</div>
-<h3>重要通知だけを複製するとどうなるか</h3>
-<p>承認済みの QUIC 接続を 2 本用意し、出口を別々に各 500,000 B/s に制限。送信方向に 8% の模擬損失を加え、640 B の通知を 6 ms ごとに 96 件送りました。4 件に 1 件を重要とし、予定から 30 ms 以内に受け取れた件数を 3 回分合計しました。</p>
-<p>追加送信しないと重要通知は 72 件中 63 件が間に合いました。全件を複製した場合と、出口が別で追加経路の推定往復時間が 60 ms 以下のときに重要通知だけを複製した場合は、ともに 70 件でした。</p>
-<p>絞り込むと追加送信は 288 件から 72 件に減りましたが、通常分を含む期限内の到着数も 288 件中 283 件から 267 件に減りました。出口を共有して混雑する場合は、複製によってほかの通信も遅れることがあります。</p>
-<details><summary>複数経路でファイル全体を待つ場合</summary>
-<p>2 MiB のストリームを照合し応答するまでの時間は、直接の単一経路で 10.154 ms。片道 30 ms 遅れる副経路を加えると、順番に振り分ける方式は 97.716 ms、経路の状態に合わせる方式は 42.284 ms でした（各 5 回の中央値）。遅い経路に割り当てた部分も揃うまで待つため、単一経路が有利な場合があります。</p></details>
-</section>
-<section id="limits"><span class="tag">PACTWIRE　 /　 08 / 10</span>
-<h2>対応環境と制約</h2>
-<p>開発・検証の中心は Linux です。接続、ペアリング、遠隔操作や転送にはコマンドラインから使える機能があります。観測版の再構成や実行結果の先頭だけを読む処理などは、アプリケーションが API を使って組み合わせます。</p>
-<table><thead><tr><th>環境</th><th>利用できる範囲</th></tr></thead><tbody>
-<tr><td>Linux</td><td>遠隔操作の両側、ファイル送受信、隔離条件を満たすホストでのコマンドとシェル。X11 と対応する Wayland 環境では個別に許可したデスクトップ操作が可能。単一窓の共有は閲覧専用。</td></tr>
-<tr><td>Windows</td><td>Linux への実行依頼、ファイル送受信、ポート転送、画面共有と許可したデスクトップ操作。単一窓は閲覧専用。Windows が受ける汎用コマンドとシェルは無効。</td></tr>
-<tr><td>macOS</td><td>macOS 14 以降の画面提供は 1 人への閲覧専用で音声なし。受信側は標準入出力で外部ツールと接続し、表示窓は別途必要。アクセシビリティ経由の要素操作は別の許可で利用。</td></tr>
-<tr><td>ブラウザ・モバイル</td><td>WebTransport によるデータ転送・配信の例と、実験用チャットの通話認可を検証。モバイルでの常時動作、バックグラウンド受信、端末の起動は保証範囲外。</td></tr>
+<p>応答が途絶えてもコマンドは実行済みかもしれません。結果不明のまま自動で再実行しません。</p>
+</div></details>
+<details id="リモートデスクトップpactwire-for-rdp">
+<summary><span class="summary-label"><span>PactWire for RDP</span><small>画面共有、映像方式、入力と周辺機器</small></span></summary>
+<div class="body">
+<p>閲覧、操作、音声を分けて許可します。操作と音声は既定で無効です。利用できる範囲は <a href="#limits">OS と役割</a>、両端のビルドとコーデックによって変わります。</p>
+<table class="two"><tbody>
+<tr><th scope="row">画面と映像</th><td>デスクトップ全体、単一ウィンドウ、表示出力を選択。JPEG 差分、連続ストリーム、H.264・HEVC・AV1、静止補正。</td></tr>
+<tr><th scope="row">GPU</th><td>NVENC、QSV、VA-API など。Windows 実機では NVENC H.264・HEVC などを検証。</td></tr>
+<tr><th scope="row">入力</th><td>マウス、キーボード、タッチ、ゲームパッド。OS によって対応・検証範囲が異なる。</td></tr>
+<tr><th scope="row">音声と周辺機器</th><td>システム音声、マイク、カメラ、明示的なクリップボード・ファイル受け渡し。</td></tr>
+<tr><th scope="row">共有と負荷制御</th><td>複数 Contact の同時閲覧、途中参加、個別終了、操作権の交代。静止時や非表示時は取得を休止し、購読需要に応じて取得・符号化を共有。</td></tr>
+<tr><th scope="row">仮想画面</th><td>Xvfb、Sway の追加出力、導入済み SudoVDA への Windows 仮想出力要求。</td></tr>
 </tbody></table>
-<div class="grid">
-<div class="box"><h3>通話と経路</h3>
-<p>ネイティブ通話は一世代に一対の UDP 候補を使います。双方が同意して次の世代を再認証し、切り替えられます。任意の回線での無瞬断切替は保証しません。</p>
-<p>ネイティブ実装と Chromium 系ブラウザの間では、同じ Linux ホスト上で合成音声を双方向に確認しました。実験用チャットでブラウザ同士が音声・映像を相互に受け取れるかは未確認です。</p></div>
-<div class="box"><h3>実環境で確認すること</h3>
-<p>実 WAN、異なる NAT、物理複数回線での到達性、遅延差や損失の相関、長期運転での安定性は環境ごとに確認が必要です。複数経路を使っても帯域が増えるとは限りません。</p>
-<p>実ストレージや GPU、周辺機器、異種ブラウザや外部実装の組み合わせにも依存します。</p></div>
-<div class="box"><h3>アプリ側で決めること</h3>
-<p>誰に何を許可するか、結果をいつまで持つか、失敗したときに再実行してよいかは用途ごとの判断です。PactWire はメッセージを中央に一律保存したり、停止中の相手に無条件で届けたりしません。</p></div>
+<p>Windows のログイン前・ロック中の操作には、別途許可した転送経路と OS 標準 RDP、NLA、証明書検証を使う構成があります。実ログイン、仮想出力の生成、UAC などは未確認です。独自の画面共有で保護デスクトップを操作できる保証はありません。</p>
+</div></details>
+<details id="aiエージェント向けの観測操作">
+<summary><span class="summary-label"><span>AI エージェントの観測・操作</span><small>画面全体を送らずに、選択したアプリや窓の要素を操作</small></span></summary>
+<div class="body">
+<div class="strip"><b>対象を限定</b><i></i><b>要素を観測</b><i></i><b>権限と鮮度を確認</b><i></i><b>操作</b></div>
+<p>Windows UI Automation、Linux AT-SPI、macOS Accessibility API を利用します。標準入出力を介して外部プロセスから観測・入力することもできます。</p>
+<table class="two"><tbody>
+<tr><th scope="row">個別の許可</th><td>構造化観測、ラベル開示、ボタン実行、空欄入力、選択、開閉。ホストは観測を続けたまま操作権を取り消し、再委譲できます。</td></tr>
+<tr><th scope="row">安全条件</th><td>古い観測に基づく操作は拒否。対応する入力欄をマスクしますが、独自描画や走査間の表示は保証外です。入力元の識別、観測から操作までの競合、OS ごとの実機対応には制約があります。</td></tr>
+</tbody></table>
+</div></details>
+<details id="エージェント間通信">
+<summary><span class="summary-label"><span>エージェントとサービス</span><small>双方向の依頼、起動通知、受信箱と後からの回答</small></span></summary>
+<div class="body">
+<div class="strip"><b>送信側で本文を保持</b><i></i><b>本文なしで起動通知</b><i></i><b>相手を確認して送信</b></div>
+<p>接続を始めた側にも、受けた側にも依頼できます。短い問い合わせにはその場で返信し、時間がかかる依頼には受理を返してから元の依頼に対応する回答を送れます。</p>
+<table class="two"><tbody>
+<tr><th scope="row">通知</th><td>外部サービスで相手の起動を促すことができます。通知が届いただけでは受理も実行も確定しません。</td></tr>
+<tr><th scope="row">受信箱</th><td>保存後に受理を返し、再起動後に相手の鍵を照合して読み出せます。保存は選択制で、所有者専用領域に平文が残ります。自動応答では送信内容と許可する操作を制限します。</td></tr>
+<tr><th scope="row">実行</th><td>長時間の処理は、受理後に接続を閉じて<a href="#jobs">後から状態や結果を確認</a>できます。受信箱の保存と実行の継続は独立しています。</td></tr>
+</tbody></table>
+</div></details>
+<details id="chat">
+<summary><span class="summary-label"><span>実験用チャット</span><small>Matrix ルーム、直接通信、添付の進捗、通話の認可</small></span></summary>
+<div class="body">
+<table class="two"><tbody>
+<tr><th scope="row">会話</th><td>参加者とサーバーに本文が見える Matrix 平文ルームか、承認済みの相手との直接通信を選択。切断時にルームへ自動転送しません。エージェントとの会話はテキストのみです。</td></tr>
+<tr><th scope="row">添付</th><td>直接接続で依頼し、受信者の同意後に取得。検証済みの量と全体を保存できる状態を分けて表示します。同じ起動中に同じ相手から同内容の再提案があれば、手元の区画を再検証して使えます。</td></tr>
+<tr><th scope="row">ブラウザ通話</th><td>直接接続での通話依頼、1 対 1 の相手の確認、通話の認可、接続情報の交換を検証。音声・映像の送受信はブラウザが担当します。承認失効や経路の変化を検知すると停止します。</td></tr>
+</tbody></table>
+<p>ブラウザの休止中の即時検知やメディア経路が常に直接であることは保証しません。ブラウザ同士の実メディア相互受信は未確認です。</p>
+</div></details>
 </div>
-</section>
-<section id="history"><span class="tag">PACTWIRE　 /　 09 / 10</span>
-<h2>開発の変遷</h2>
-<div class="timeline">
-<h3>相互承認と要求・応答</h3><p>承認した相手との要求・応答から出発し、受理、完了、失敗、結果不明を区別。</p>
-<h3>汎用 Core と接続協調</h3><p>接続開始の向きと要求の向きを分離。複数の接続候補から、許可条件に合う経路を選択。</p>
-<h3>通信能力の分化</h3><p>連続転送、低遅延データ、通話、公開・購読、検証付き転送へ拡張。再送や順序保証を用途に合わせて選べるようになった。</p>
-<h3>応用での実証</h3><p>遠隔操作で入力と映像の競合、資産配布で切断後の再開、エージェント連携で受理と回答の時間差を検証。</p>
-<h3>横断的な改善</h3><p>購読需要を取得元へ戻し、符号化結果を共有。転送の供給ペースを調整して、同一回線を使う操作の待ち時間も改善。</p>
-<h3>保持した情報を次の通信に生かす</h3><p>旧版の区画、受信者が保持する観測値、すでに読める実行結果を使い、不足分に絞って取得・復元。待つためだけの接続も閉じられるようになりました。</p>
-</div>
-</section>
-<section id="next"><span class="tag">PACTWIRE　 /　 10 / 10</span>
-<h2>利用場面と応用の展望</h2>
-<p>同じ相手とやりとりする場合でも、すぐに知りたいことと、後で確認することを分けると、必要な通信を選びやすくなります。</p>
-<div class="duo">
-<div class="box">
-<h3>離れた場所から機器を見守る</h3><svg viewBox="0 0 280 100" role="img" aria-label="同じ二端末に対する複数経路の概念図"><g fill="none" stroke-width="3"><path d="M20 50C90 -6 190 -6 260 50" stroke="#62efd0"/><path d="M20 50H260" stroke="#8cbaff"/><path d="M20 50Q140 132 260 50" stroke="#ae96ff"/></g><circle cx="20" cy="50" r="9" fill="white"/><circle cx="260" cy="50" r="9" fill="white"/></svg>
-<p>異常の発生を早く知りたいときは、重要な通知だけをもう一つの承認済み経路にも送れます。二つの経路が同じ回線を使う場合は、追加の送信で混雑することもあります。</p>
-<p>機器側に状態を照会できる構成なら、通知を逃しても現在の値を確認できます。異常が起きた時点の値を後から調べるには、別に記録を残す必要があります。</p>
-</div>
-<div class="box">
-<h3>解析を依頼して報告書を読む</h3>
-<div class="steps"><b>依頼</b><span>→</span><b>再接続</b><span>→</span><b>結果を確認</b></div>
-<p>依頼を受け付けた相手が切断後も作業を続けられる場合、依頼元は接続を閉じて別の仕事に移れます。後から再接続し、結果の取得が許可されていれば、まず報告書の冒頭を検証して読めます。</p>
-<p>結論だけで判断できれば、残りの転送は不要です。根拠も確認したいときは、同じ報告書の検証済み部分を使って続きを取得できます。</p>
-</div>
-</div>
-<h3>実際の使い方から確かめる</h3>
-<p>通話の音声処理を配信にも使う、チャットで添付を受け取りながら会話を続けるなど、通信方式をまたいで処理を共有する場面があります。実験用アプリでは、節約できた処理に加えて、操作の待ち時間や保存に必要な許可も確認しています。</p>
-<h3>応用の例</h3><p>既存の機能を利用できる場面と、専用のアプリケーションや運用が必要な構想を含みます。提供時期や開発順を示すものではありません。</p>
-<table>
-<thead>
-<tr class="header">
-<th>応用例</th>
-<th>通信能力の組み合わせ</th>
-</tr>
-</thead>
+<h3 id="limits">OS・役割ごとの対応範囲</h3>
+<table class="platform wide">
+<thead><tr><th scope="col">環境</th><th scope="col">利用・検証できている範囲</th><th scope="col">条件・対象外</th></tr></thead>
 <tbody>
-<tr class="odd">
-<td>個人向けリモート端末環境</td>
-<td>遠隔画面、コマンド、ファイル、接続協調。スマホからPCを操作する場合はクライアントが別途必要</td>
-</tr>
-<tr class="even">
-<td>分散マルチエージェント環境</td>
-<td>依頼と結果の照会を分け、別の時刻や経路で成果物を取得。実行するサービスが権限と保持期限を管理</td>
-</tr>
-<tr class="odd">
-<td>P2Pメッセージング・通話</td>
-<td>実験用チャットで Matrix のルームと直接通信を選択。メッセージの受理、添付の検証、通話の許可を個別に確認</td>
-</tr>
-<tr class="even">
-<td>ライブ配信・共同視聴・共同作業</td>
-<td>映像・音声・チャット・操作権・資産の配布を組み合わせる</td>
-</tr>
-<tr class="odd">
-<td>分散データ・AIモデル配布</td>
-<td>内容IDによる検証、部分取得、複数提供元、キャッシュ、更新通知</td>
-</tr>
-<tr class="even">
-<td>エッジ・IoT通信</td>
-<td>センサーデータ、映像、制御、更新資産を用途ごとの通信特性で扱う</td>
-</tr>
-</tbody>
-</table>
+<tr><th scope="row">Linux<br><span class="sup">主な検証環境</span></th><td data-col="利用・検証できている範囲">遠隔操作の両側、ファイル送受信、隔離したホストでのコマンドとシェル。</td><td data-col="条件・対象外">X11 と対応する Wayland で個別に操作を許可。単一ウィンドウは閲覧専用。</td></tr>
+<tr><th scope="row">Windows</th><td data-col="利用・検証できている範囲">Linux への実行依頼、ファイル送受信、ポート転送、画面共有と許可した操作。</td><td data-col="条件・対象外">ホストの汎用実行・シェルは無効。単一ウィンドウは閲覧専用。</td></tr>
+<tr><th scope="row">macOS</th><td data-col="利用・検証できている範囲">14 以降で画面提供。受信側は標準入出力で外部ツールと接続。要素操作は別途認可。</td><td data-col="条件・対象外">画面提供は 1 人への閲覧専用で音声なし。受信側に表示窓が別途必要。</td></tr>
+<tr><th scope="row">ブラウザ・モバイル</th><td data-col="利用・検証できている範囲">WebTransport の転送・配信例、実験用チャットの通話認可を検証。</td><td data-col="条件・対象外">モバイルでの常時動作、バックグラウンド受信、端末の起動は保証範囲外。</td></tr>
+</tbody></table>
+<details>
+<summary>通話の相互接続と実環境での確認範囲</summary>
+<div class="body">
+<p>ネイティブ通話では一世代に一対の UDP 候補を使います。双方が合意し、次の世代を再認証して経路を切り替えられます。任意の回線での無瞬断切替は保証しません。</p>
+<p>同一 Linux ホスト上でネイティブ実装と Chromium 系ブラウザの間の合成音声を双方向に確認しました。実験用チャットでのブラウザ間の音声・映像の相互受信は未確認です。</p>
+<p>実 WAN、異なる NAT、物理複数回線での到達性、遅延差・損失の相関、長期運転の安定性は環境ごとに確認が必要です。複数経路で帯域が増える保証はありません。実ストレージ、GPU、周辺機器、異種ブラウザや外部実装との組み合わせにも依存します。</p>
+</div></details>
+</section>
+
+<section class="wrap" id="next" aria-labelledby="next-title">
+<div class="section-hd"><span class="number">05</span><h2 id="next-title">利用場面と応用の展望</h2></div>
+<div class="paths panel">
+<div class="strip"><b class="mint">機器を見守る<small>センサー値を観測</small></b><i></i><b>異常を通知<small>重要なものだけ複製</small></b><i></i><b>計器を画像で確認<small>必要なら通話も開始</small></b><i></i><b>経過を確認<small>記録の不足分を取得</small></b></div>
+<div class="strip"><b class="mint">解析を依頼<small>受理を確認</small></b><i></i><b>接続を閉じる<small>相手は処理を継続</small></b><i></i><b>後で再接続<small>結果の冒頭を検証</small></b><i></i><b>根拠も必要なら<small>同じ報告書の続きを取得</small></b></div>
+</div>
+<p class="fine" style="margin:14px 0 22px">通知を逃しても現在値を照会できる構成があります。異常発生時の値を後から調べるには記録が必要です。誰に何を許可するか、保持期限、再実行の可否はアプリが決めます。</p>
+<details>
+<summary>応用例と、別途必要なアプリ・運用</summary>
+<div class="body">
+<p>専用のアプリや運用が必要な構想を含みます。提供時期や開発順は未定です。</p>
+<table class="two"><tbody>
+<tr><th scope="row">個人のリモート端末</th><td>接続協調、遠隔画面、コマンド、ファイル。スマートフォンから PC を操作するにはクライアントが別途必要。</td></tr>
+<tr><th scope="row">分散エージェント</th><td>依頼と結果照会を分けて、時刻や経路を変えて取得。実行するサービスが権限・保持期限を管理。</td></tr>
+<tr><th scope="row">メッセージと通話</th><td>実験用チャットで Matrix と直接通信を使い分け、受理、添付検証、通話認可を個別に確認。添付の取得中にも会話を継続。</td></tr>
+<tr><th scope="row">ライブ配信・共同作業</th><td>映像・音声、チャット、操作権と資産の配布を組み合わせて共同視聴や作業に利用。</td></tr>
+<tr><th scope="row">データ・AI モデル配布</th><td>更新通知、内容 ID による照合、キャッシュ、複数提供元からの部分取得。</td></tr>
+<tr><th scope="row">エッジ・IoT</th><td>センサー値、映像、制御、更新資産ごとに配送や回復の方法を選択。</td></tr>
+</tbody></table>
+<p>メッセージの中央での一律保存や、停止中の相手への無条件の配送は行いません。</p>
+</div></details>
+<details id="history">
+<summary>開発の変遷</summary>
+<div class="body">
+<ol class="history">
+<li><b>相互承認と要求・応答</b>受理、完了、失敗、結果不明を区別。</li>
+<li><b>接続協調</b>接続の向きと依頼の向きを分け、複数の候補から許可された経路を選択。</li>
+<li><b>用途別の配送</b>連続転送、低遅延データ、通話、公開・購読、検証付き転送へ拡張。順序や再送の要否に合わせて選択。</li>
+<li><b>実際の利用場面で検証</b>遠隔操作での入力と映像の競合、配布物の転送再開、エージェントの受理から回答までの時間差を確認。</li>
+<li><b>生成と配送の協調</b>購読需要を取得元に伝え、符号化結果を共有。転送ペースを調整し、同じ回線を使う操作の待ち時間を短縮。</li>
+<li><b>保持した情報の再利用</b>旧版の区画、確認済みの観測値、読み始めた実行結果を次の通信に利用。実行を待つ間は切断も可能に。</li>
+</ol>
+</div></details>
 </section>
 </main>
-<footer><strong>Explore PactWire</strong><a href="#top">目次へ戻る</a><a href="https://github.com/skysht3/pactwire-guide/">公開ガイドの README</a></footer>
+<footer>
+<div class="wrap">
+<span>Explore PactWire</span>
+<a href="https://github.com/skysht3/pactwire-guide/">公開ガイドの README</a>
+<a href="#top" class="flex">先頭へ <svg class="ico" aria-hidden="true"><use href="#up"/></svg></a>
+</div>
+</footer>
+
 <script>
-const byId = id => document.getElementById(id);
-const buttons = id => [...byId(id).querySelectorAll('button')];
-function choices(id, select) {
-  const options = buttons(id);
-  function choose(i) {
-    options.forEach((button, j) => button.setAttribute('aria-pressed', i === j));
-    select(i);
-  }
-  options.forEach((button, i) => button.onclick = () => choose(i));
-  return choose;
+const find = id => document.getElementById(id);
+const nav = find('nav');
+const menu = find('menu');
+const header = menu.closest('header');
+function showMenu(open) {
+  header.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
 }
-const entries = document.querySelectorAll('#catalog .entry');
-const unimplemented = document.querySelectorAll('#catalog .entry .future').length;
-const counts = [entries.length, entries.length - unimplemented, unimplemented];
-buttons('filters').forEach((button, i) => button.textContent += ' ' + counts[i]);
-choices('filters', i => {
-  document.querySelectorAll('#catalog details').forEach(group => {
-    group.querySelectorAll('.entry').forEach(row => {
-      row.hidden = i !== 0 && Boolean(row.querySelector('.future')) !== (i === 2);
-    });
-    group.hidden = !group.querySelector('.entry:not([hidden])');
-    group.open = true;
+menu.addEventListener('click', event => {
+  const open = !header.classList.contains('open');
+  showMenu(open);
+  if (open && event.detail === 0) nav.querySelector('a').focus();
+});
+header.addEventListener('click', event => {
+  if (event.target.closest('a')) showMenu(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && header.classList.contains('open')) {
+    showMenu(false);
+    menu.focus();
+  }
+});
+document.addEventListener('click', event => {
+  if (!header.contains(event.target)) showMenu(false);
+});
+
+const topics = [...find('cases').querySelectorAll('button')];
+const examples = find('examples');
+const bulk = document.querySelector('.bulk');
+let selected = 'update';
+function showCases(id, all = false) {
+  selected = id;
+  examples.classList.toggle('all', all);
+  bulk.setAttribute('aria-pressed', String(all));
+  bulk.querySelector('span').textContent = all ? '1例ずつ表示' : '4例を一覧表示';
+  for (const option of topics) {
+    const panel = find(option.getAttribute('aria-controls'));
+    const current = panel.id === id;
+    option.setAttribute('aria-pressed', String(!all && current));
+    panel.hidden = !all && !current;
+  }
+}
+function choose(id, all = false) {
+  showCases(id, all);
+  history.replaceState(null, '', all ? '#examples' : '#' + id);
+}
+for (const option of topics) {
+  option.addEventListener('click', () => choose(option.getAttribute('aria-controls')));
+}
+bulk.addEventListener('click', () => choose(selected, !examples.classList.contains('all')));
+
+const groups = [...document.querySelectorAll('#catalog .shelf details')];
+const options = [...find('filters').querySelectorAll('button')];
+const search = document.querySelector('#catalog input');
+const entries = groups.flatMap(group => [...group.querySelectorAll('.entry')].map(row => ({
+  row,
+  available: !row.querySelector('.future'),
+  name: [row.querySelector('strong'),row.querySelector('span')].map(el => el.textContent).join(' ').normalize('NFKC').toLowerCase()
+})));
+let filter = 0;
+function filterCatalog(expand) {
+  const terms = search.value.normalize('NFKC').toLowerCase().split(/[\s、,]+/).filter(Boolean);
+  const counts = [0,0,0];
+  for (const {row, available, name} of entries) {
+    const category = available ? 1 : 2;
+    const hit = terms.every(term => name.includes(term));
+    if (hit) {
+      counts[0]++;
+      counts[category]++;
+    }
+    row.hidden = !hit || (filter !== 0 && filter !== category);
+  }
+  for (const group of groups) {
+    const count = group.querySelectorAll('.entry:not([hidden])').length;
+    group.hidden = count === 0;
+    group.querySelector('summary small').textContent = count + ' 項目';
+    group.open = expand && !group.hidden;
+  }
+  options.forEach((button, i) => {
+    button.setAttribute('aria-pressed', String(i === filter));
+    button.textContent = button.dataset.label + ' ' + counts[i];
   });
+  find('status').textContent = counts[filter] ? '' : '該当する項目がありません。検索語か実装状況を変更してください。';
+}
+options.forEach((button, i) => {
+  button.dataset.label = button.textContent;
+  button.addEventListener('click', () => { filter = i; filterCatalog(true); });
+});
+search.addEventListener('input', () => filterCatalog(true));
+filterCatalog(Boolean(search.value));
+
+// 既存のガイドや README から、閉じた項目にも直接移動できるようにする。
+function followLink() {
+  let id;
+  try { id = decodeURIComponent(location.hash.slice(1)); }
+  catch { return; }
+  const target = find(id);
+  if (!target) return;
+  const panel = target.closest('.case');
+  if (panel || target === examples) {
+    showCases(panel ? panel.id : selected, !panel);
+    find('mix').scrollIntoView();
+  } else if (id === 'catalog' && !groups.some(group => group.open)) {
+    const first = groups.find(group => !group.hidden);
+    if (first) first.open = true;
+  } else if (target.matches('details')) {
+    target.open = true;
+    target.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', followLink);
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link && link.hash === location.hash) followLink();
+});
+showCases(selected);
+document.documentElement.classList.add('enhanced');
+followLink();
+
+const links = [...nav.querySelectorAll('a')];
+const targets = links.map(link => find(link.hash.slice(1)));
+function locate() {
+  let current = -1;
+  targets.forEach((el, i) => {
+    if (el.getBoundingClientRect().top <= 112) current = i;
+  });
+  if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) current = targets.length - 1;
+  links.forEach((link, i) => {
+    if (current === i) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('scroll', locate, {passive:true});
+locate();
+
+let printState;
+window.addEventListener('beforeprint', () => {
+  printState = {
+    hidden: [...document.querySelectorAll('[hidden]')],
+    closed: [...document.querySelectorAll('details:not([open])')],
+    counts: groups.map(group => group.querySelector('summary small').textContent)
+  };
+  printState.hidden.forEach(el => { el.hidden = false; });
+  printState.closed.forEach(el => { el.open = true; });
+  for (const group of groups) group.querySelector('summary small').textContent = group.querySelectorAll('.entry').length + ' 項目';
+});
+window.addEventListener('afterprint', () => {
+  if (!printState) return;
+  printState.closed.forEach(el => { el.open = false; });
+  printState.hidden.forEach(el => { el.hidden = true; });
+  groups.forEach((group, i) => { group.querySelector('summary small').textContent = printState.counts[i]; });
+  printState = null;
 });
 </script>
+</body>
 </html>
